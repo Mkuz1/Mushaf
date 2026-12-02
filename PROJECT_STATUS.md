@@ -1,6 +1,6 @@
 # Mushaf (Mus'haf): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-11-27._
+_Source of truth for this app's claude.ai chat. As of 2026-12-02._
 
 صدقة جارية. Madinah Mus'haf reader (King Fahd, Hafs, 604 pages).
 
@@ -10,19 +10,21 @@ _Source of truth for this app's claude.ai chat. As of 2026-11-27._
 |---|---|
 | Version | **1.10.13** (build 32; `flutter_app/pubspec.yaml`) |
 | Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), web reader |
-| App Store | **Apple TV only is live**: id6835142974. iPhone/iPad/Mac are "coming soon" (direct downloads on the site, no App Store badge) |
+| App Store | **Live on iPhone, iPad and Apple TV**: id6835142974 (iPhone/iPad approved 2026-12-02, verified on the store page). The listing says "Designed for iPad, not verified for macOS", so Mac stays a direct DMG |
 | Google Play | **Live**: `com.mushaf.myapp` (the only MK app on Play) |
 | Downloads | Public repo **Mkuz1/Mushaf-releases** (`v1.10.13`, 2026-11-20) |
 | Website | **https://www.mushafapp.com** (`website/`, auto-deploys via `website.yml` to Pages project `mushafapp`) |
 
 ## Recent changes
 
+- 2026-12-02: iPhone/iPad approved on the App Store. Website download grid now says App Store = iPhone, iPad and Apple TV; the sideloading card was removed from the grid (iphone.html kept for old links); the reader's iPhone link points to the App Store. koussa.net row switched in MK-APPS. WhatsApp launch broadcasts (EN/AR/FR) drafted in the MK APPS project files.
+
 - 2026-11-26: Website shows the live Apple TV App Store listing (PR #41); iPhone/iPad/Mac rows changed from App Store badges to direct downloads; koussa.net invite (PR #40); SEO/share previews, small icons instead of the 377 KB favicon (PR #42).
 - 2026-11-26: Redesigned landing page (English default, emerald/gold dedication style); iPhone Duo simulator screenshot tooling.
 
 ## Open items
 
-- iPhone/iPad and Mac App Store approval. When approved, switch the rows on the site and in `MK-APPS/build.py` to App Store badges.
+- Mac App Store approval (native Mac build). When approved, switch the Mac row on the site and in `MK-APPS/build.py` to an App Store badge.
 
 ## Rules for every MK app (decided in the MK APPS project)
 
@@ -35,4 +37,4 @@ _Source of truth for this app's claude.ai chat. As of 2026-11-27._
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-11-27. Update this file with every change to the app._
+_Last updated 2026-12-02. Update this file with every change to the app._
