@@ -1,6 +1,6 @@
 # Mushaf (Mus'haf): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-05._
+_Source of truth for this app's claude.ai chat. As of 2026-12-06._
 
 صدقة جارية. Madinah Mus'haf reader (King Fahd, Hafs, 604 pages).
 
@@ -17,6 +17,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-05._
 
 ## Recent changes
 
+- 2026-12-06: website.yml no longer asks for `deployments: write` (the Cloudflare deploy only needs `contents: read`). Checked: the Apple TV upload workflow is `appstore-tv.yml` (last successful upload run 2026-11-23) and the TV version is live on the App Store; the 2026-12-05 Release run made no new release because v1.10.13 already exists (expected).
 - 2026-12-05: Public Mac App Store page checked in a live browser: Mushaf is live for Mac, iPad, iPhone and Apple TV (id6835142974). Workflow permissions tightened: release.yml is read-only except the publish job; team-invite.yml uses the `APPSTORE_ADMIN_*` secrets when set.
 - 2026-12-03: Native Mac app live on the App Store (1.10.13, seen in App Store Connect by the daily store report). Website App Store card now says iPhone, iPad, Mac and Apple TV; the DMG card is labelled as the direct-download alternative. koussa.net Mac row now has the App Store badge (MK-APPS).
 - 2026-12-02: iPhone/iPad approved on the App Store. Website download grid now says App Store = iPhone, iPad and Apple TV; the sideloading card was removed from the grid (iphone.html kept for old links); the reader's iPhone link points to the App Store. koussa.net row switched in MK-APPS. WhatsApp launch broadcasts (EN/AR/FR) drafted in the MK APPS project files.
