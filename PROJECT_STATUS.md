@@ -1,6 +1,6 @@
 # Mushaf (Mus'haf): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-11-27._
+_Source of truth for this app's claude.ai chat. As of 2026-12-06._
 
 صدقة جارية. Madinah Mus'haf reader (King Fahd, Hafs, 604 pages).
 
@@ -10,7 +10,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-11-27._
 |---|---|
 | Version | **1.10.13** (build 32; `flutter_app/pubspec.yaml`) |
 | Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), web reader |
-| App Store | **Apple TV only is live**: id6835142974. iPhone/iPad/Mac are "coming soon" (direct downloads on the site, no App Store badge) |
+| App Store | **Live on iPhone, iPad, Mac and Apple TV**: id6835142974 (iPhone/iPad approved 2026-12-02; native Mac 1.10.13 shown Ready for Sale in App Store Connect on 2026-12-03). The DMG stays as a direct-download alternative |
 | Google Play | **Live**: `com.mushaf.myapp` (the only MK app on Play) |
 | Downloads | Public repo **Mkuz1/Mushaf-releases** (`v1.10.13`, 2026-11-20) |
 | Website | **https://www.mushafapp.com** (`website/`, auto-deploys via `website.yml` to Pages project `mushafapp`) |
@@ -18,12 +18,17 @@ _Source of truth for this app's claude.ai chat. As of 2026-11-27._
 ## Recent changes
 
 - 2026-11-27: **Website security headers** (MK Apps security review): CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy for every page, in `website/_headers`. The CSP lists exactly the hosts the site uses (Google Fonts, GitHub API, Cloudflare Web Analytics); if you add a new script, font, embed or API host, add it to the CSP or it will be blocked.
+- 2026-12-06: website.yml no longer asks for `deployments: write` (the Cloudflare deploy only needs `contents: read`). Checked: the Apple TV upload workflow is `appstore-tv.yml` (last successful upload run 2026-11-23) and the TV version is live on the App Store; the 2026-12-05 Release run made no new release because v1.10.13 already exists (expected).
+- 2026-12-05: Public Mac App Store page checked in a live browser: Mushaf is live for Mac, iPad, iPhone and Apple TV (id6835142974). Workflow permissions tightened: release.yml is read-only except the publish job; team-invite.yml uses the `APPSTORE_ADMIN_*` secrets when set.
+- 2026-12-03: Native Mac app live on the App Store (1.10.13, seen in App Store Connect by the daily store report). Website App Store card now says iPhone, iPad, Mac and Apple TV; the DMG card is labelled as the direct-download alternative. koussa.net Mac row now has the App Store badge (MK-APPS).
+- 2026-12-02: iPhone/iPad approved on the App Store. Website download grid now says App Store = iPhone, iPad and Apple TV; the sideloading card was removed from the grid (iphone.html kept for old links); the reader's iPhone link points to the App Store. koussa.net row switched in MK-APPS. WhatsApp launch broadcasts (EN/AR/FR) drafted in the MK APPS project files.
+
 - 2026-11-26: Website shows the live Apple TV App Store listing (PR #41); iPhone/iPad/Mac rows changed from App Store badges to direct downloads; koussa.net invite (PR #40); SEO/share previews, small icons instead of the 377 KB favicon (PR #42).
 - 2026-11-26: Redesigned landing page (English default, emerald/gold dedication style); iPhone Duo simulator screenshot tooling.
 
 ## Open items
 
-- iPhone/iPad and Mac App Store approval. When approved, switch the rows on the site and in `MK-APPS/build.py` to App Store badges.
+- Keys (Mohamad, in App Store Connect): create an **App Manager** API key and put it in `APPSTORE_KEY` / `APPSTORE_KEY_ID`; move the current Admin key to `APPSTORE_ADMIN_KEY` / `APPSTORE_ADMIN_KEY_ID` (only team-invite.yml uses it).
 
 ## Rules for every MK app (decided in the MK APPS project)
 
@@ -36,4 +41,4 @@ _Source of truth for this app's claude.ai chat. As of 2026-11-27._
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-11-27. Update this file with every change to the app._
+_Last updated 2026-12-03. Update this file with every change to the app._

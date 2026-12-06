@@ -33,9 +33,12 @@ jobs:
       - name: Invite
         working-directory: ios-assets
         env:
-          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          # Inviting users needs an Admin key. Keep that key only in the APPSTORE_ADMIN_* secrets,
+          # so the shared APPSTORE_KEY used by the build and upload workflows can be an
+          # App Manager key. Falls back to APPSTORE_KEY until the Admin secrets exist.
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_ADMIN_KEY_ID || secrets.APPSTORE_KEY_ID }}
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
-          APPSTORE_KEY: ${{ secrets.APPSTORE_KEY }}
+          APPSTORE_KEY: ${{ secrets.APPSTORE_ADMIN_KEY || secrets.APPSTORE_KEY }}
         run: |
           export INVITE_EMAIL=$(jq -r '.inputs.email // empty' "$GITHUB_EVENT_PATH")
           export INVITE_NAME=$(jq -r '.inputs.name // empty' "$GITHUB_EVENT_PATH")
