@@ -17,6 +17,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-06._
 
 ## Recent changes
 
+- 2026-11-27: **Website security headers** (MK Apps security review): CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy for every page, in `website/_headers`. The CSP lists exactly the hosts the site uses (Google Fonts, GitHub API, Cloudflare Web Analytics); if you add a new script, font, embed or API host, add it to the CSP or it will be blocked.
 - 2026-12-06: website.yml no longer asks for `deployments: write` (the Cloudflare deploy only needs `contents: read`). Checked: the Apple TV upload workflow is `appstore-tv.yml` (last successful upload run 2026-11-23) and the TV version is live on the App Store; the 2026-12-05 Release run made no new release because v1.10.13 already exists (expected).
 - 2026-12-05: Public Mac App Store page checked in a live browser: Mushaf is live for Mac, iPad, iPhone and Apple TV (id6835142974). Workflow permissions tightened: release.yml is read-only except the publish job; team-invite.yml uses the `APPSTORE_ADMIN_*` secrets when set.
 - 2026-12-03: Native Mac app live on the App Store (1.10.13, seen in App Store Connect by the daily store report). Website App Store card now says iPhone, iPad, Mac and Apple TV; the DMG card is labelled as the direct-download alternative. koussa.net Mac row now has the App Store badge (MK-APPS).
