@@ -17,6 +17,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-06._
 
 ## Recent changes
 
+- 2026-12-07: App Store listing text (`ios-assets/appstore-metadata/listing.json`): removed stray hard line breaks ("ongoing charity", "offert en aumône", the reciter list in EN/FR/AR description + descriptionMac); French Mac text "ou par un glissement sur le trackpad". Reaches App Store Connect only when the App Store listing workflow is next run (manual).
 - 2026-12-07: **Follow MK Apps** row on the website: icon buttons for the official MK Apps Instagram, Facebook, Threads and TikTok (the accounts connected in MK Publish), under the "More free apps by MK" box; the same links added as `sameAs` on the MK Apps organization in the JSON-LD.
 - 2026-11-27: **Website security headers** (MK Apps security review): CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy for every page, in `website/_headers`. The CSP lists exactly the hosts the site uses (Google Fonts, GitHub API, Cloudflare Web Analytics); if you add a new script, font, embed or API host, add it to the CSP or it will be blocked.
 - 2026-12-06: website.yml no longer asks for `deployments: write` (the Cloudflare deploy only needs `contents: read`). Checked: the Apple TV upload workflow is `appstore-tv.yml` (last successful upload run 2026-11-23) and the TV version is live on the App Store; the 2026-12-05 Release run made no new release because v1.10.13 already exists (expected).
@@ -29,6 +30,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-06._
 
 ## Open items
 
+- Run the **App Store listing** workflow (IOS, then MAC_OS) after merging the 2026-12-07 listing text fix so App Store Connect gets the new text (it is applied with the next version's metadata).
 - Keys (Mohamad, in App Store Connect): create an **App Manager** API key and put it in `APPSTORE_KEY` / `APPSTORE_KEY_ID`; move the current Admin key to `APPSTORE_ADMIN_KEY` / `APPSTORE_ADMIN_KEY_ID` (only team-invite.yml uses it).
 
 ## Rules for every MK app (decided in the MK APPS project)
