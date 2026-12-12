@@ -421,6 +421,30 @@ def review(api, ver, cfg):
     print('   notes and contact set')
 
 
+@step('App motion (Apple Vision Pro): no high motion')
+def vision_motion(api, app, ver):
+    # A required visionOS property. Mushaf is a still window: the view never moves on its own.
+    # Apple names the field hasHighMotionLabel; try the resources it may live on.
+    tried = []
+    infos = api.get(f"/v1/apps/{app['id']}/appInfos")['data']
+    targets = [('appStoreVersions', ver['id'])] + [('appInfos', i['id']) for i in infos]
+    for i in infos:
+        try:
+            d = api.get(f"/v1/appInfos/{i['id']}/ageRatingDeclaration")['data']
+            targets.append(('ageRatingDeclarations', d['id']))
+        except ApiError:
+            pass
+    for type_, id_ in targets:
+        try:
+            api.patch(f'/v1/{type_}/{id_}', {'data': {'type': type_, 'id': id_,
+                                                      'attributes': {'hasHighMotionLabel': False}}})
+            print(f'   set on {type_}')
+            return
+        except ApiError as e:
+            tried.append(str(e))
+    raise RuntimeError(' || '.join(tried))
+
+
 @step('Submit for review')
 def submit(api, app, ver):
     def new_submission():
@@ -494,6 +518,8 @@ def main():
     if args.submit_only:
         ver = version(api, app, cfg)
         if ver:
+            if PLATFORM == 'VISION_OS':
+                vision_motion(api, app, ver)
             submit(api, app, ver)
         sys.exit(1 if failures else 0)
     info = app_info(api, app, cfg, meta)
@@ -510,6 +536,8 @@ def main():
     attach_build(api, app, ver, cfg)
     screenshots(api, locs, cfg)
     review(api, ver, cfg)
+    if PLATFORM == 'VISION_OS':
+        vision_motion(api, app, ver)
     if args.submit:
         if failures:
             print('\nNot submitting: fix the failures above first.')
