@@ -1,0 +1,47 @@
+# Mushaf (Mus'haf): project status
+
+_Source of truth for this app's claude.ai chat. As of 2026-12-06._
+
+صدقة جارية. Madinah Mus'haf reader (King Fahd, Hafs, 604 pages).
+
+## Current state
+
+| | |
+|---|---|
+| Version | **1.10.13** (build 32; `flutter_app/pubspec.yaml`) |
+| Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), web reader |
+| App Store | **Live on iPhone, iPad, Mac and Apple TV**: id6835142974 (iPhone/iPad approved 2026-12-02; native Mac 1.10.13 shown Ready for Sale in App Store Connect on 2026-12-03). The DMG stays as a direct-download alternative |
+| Google Play | **Live**: `com.mushaf.myapp` (the only MK app on Play) |
+| Downloads | Public repo **Mkuz1/Mushaf-releases** (`v1.10.13`, 2026-11-20) |
+| Website | **https://www.mushafapp.com** (`website/`, auto-deploys via `website.yml` to Pages project `mushafapp`) |
+
+## Recent changes
+
+- 2026-12-07: App Store listing text (`ios-assets/appstore-metadata/listing.json`): removed stray hard line breaks ("ongoing charity", "offert en aumône", the reciter list in EN/FR/AR description + descriptionMac); French Mac text "ou par un glissement sur le trackpad". Reaches App Store Connect only when the App Store listing workflow is next run (manual).
+- 2026-12-07: **Follow MK Apps** row on the website: icon buttons for the official MK Apps Instagram, Facebook, Threads and TikTok (the accounts connected in MK Publish), under the "More free apps by MK" box; the same links added as `sameAs` on the MK Apps organization in the JSON-LD.
+- 2026-11-27: **Website security headers** (MK Apps security review): CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy for every page, in `website/_headers`. The CSP lists exactly the hosts the site uses (Google Fonts, GitHub API, Cloudflare Web Analytics); if you add a new script, font, embed or API host, add it to the CSP or it will be blocked.
+- 2026-12-06: website.yml no longer asks for `deployments: write` (the Cloudflare deploy only needs `contents: read`). Checked: the Apple TV upload workflow is `appstore-tv.yml` (last successful upload run 2026-11-23) and the TV version is live on the App Store; the 2026-12-05 Release run made no new release because v1.10.13 already exists (expected).
+- 2026-12-05: Public Mac App Store page checked in a live browser: Mushaf is live for Mac, iPad, iPhone and Apple TV (id6835142974). Workflow permissions tightened: release.yml is read-only except the publish job; team-invite.yml uses the `APPSTORE_ADMIN_*` secrets when set.
+- 2026-12-03: Native Mac app live on the App Store (1.10.13, seen in App Store Connect by the daily store report). Website App Store card now says iPhone, iPad, Mac and Apple TV; the DMG card is labelled as the direct-download alternative. koussa.net Mac row now has the App Store badge (MK-APPS).
+- 2026-12-02: iPhone/iPad approved on the App Store. Website download grid now says App Store = iPhone, iPad and Apple TV; the sideloading card was removed from the grid (iphone.html kept for old links); the reader's iPhone link points to the App Store. koussa.net row switched in MK-APPS. WhatsApp launch broadcasts (EN/AR/FR) drafted in the MK APPS project files.
+
+- 2026-11-26: Website shows the live Apple TV App Store listing (PR #41); iPhone/iPad/Mac rows changed from App Store badges to direct downloads; koussa.net invite (PR #40); SEO/share previews, small icons instead of the 377 KB favicon (PR #42).
+- 2026-11-26: Redesigned landing page (English default, emerald/gold dedication style); iPhone Duo simulator screenshot tooling.
+
+## Open items
+
+- Run the **App Store listing** workflow (IOS, then MAC_OS) after merging the 2026-12-07 listing text fix so App Store Connect gets the new text (it is applied with the next version's metadata).
+- Keys (Mohamad, in App Store Connect): create an **App Manager** API key and put it in `APPSTORE_KEY` / `APPSTORE_KEY_ID`; move the current Admin key to `APPSTORE_ADMIN_KEY` / `APPSTORE_ADMIN_KEY_ID` (only team-invite.yml uses it).
+
+## Rules for every MK app (decided in the MK APPS project)
+
+- **This file is the hand-off to the app's own Claude chat.** That chat reads it from GitHub through Project knowledge. Every change to this app (code, release, store, website, decision) must also update this file in the same PR or commit.
+- **Nothing local-only.** Every asset, store file and site file lives in the app's GitHub repo. Signing keys and passwords are the only exception and are never committed (they stay in `~/keys` on the Mac).
+- **Websites deploy themselves** to Cloudflare Pages from GitHub Actions on push (secrets `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` are set on the repo). No manual or terminal deploys.
+- **Every app site invites visitors to https://www.koussa.net** (the MK Apps showcase, source in `Mkuz1/MK-APPS`, served by Cloudflare project `mkuzapps`). Keep that card when editing the site, and update the app's row in `MK-APPS/build.py` when platforms, versions or store links change.
+- **SEO and share previews (done 2026-11-26):** keep the OG + Twitter tags with an absolute 1200x630 image under 300 KB, canonical, favicon.ico + 192/512 icons + 180 px touch icon, web manifest, robots.txt, sitemap.xml and SoftwareApplication JSON-LD. When replacing a share image, give it a new file name so WhatsApp refreshes its cache.
+- **Store badges only for what is really live.** Re-check the App Store / Play page before adding a badge.
+- **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
+
+---
+_Last updated 2026-12-03. Update this file with every change to the app._
