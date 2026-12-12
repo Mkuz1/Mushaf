@@ -10,7 +10,6 @@ struct MainView: View {
     @Environment(TVModel.self) private var model
     @FocusState private var readerFocused: Bool
     @State private var sheet: SheetKind?
-    @State private var showAyahActions = false
 
     enum SheetKind: String, Identifiable {
         case recitation, settings, help
@@ -52,7 +51,7 @@ struct MainView: View {
         .padding(.horizontal, model.fullScreen ? 0 : 30)
         .ignoresSafeArea()
         .background(TV.surface.ignoresSafeArea())
-        .onPlayPauseCommand { model.togglePlay() }
+        .tvPlayPause { model.togglePlay() }
         .onChange(of: model.audio.current) { _, _ in model.recitationMoved() }
         .onChange(of: model.mode) { _, mode in if mode == .mushaf { focusReader() } }
         .onChange(of: model.fullScreen) { _, _ in focusReader() }
@@ -75,7 +74,7 @@ struct MainView: View {
             .environment(\.layoutDirection, Localizer.shared.language.layoutDirection)
             .presentationBackground(TV.surface)
         }
-        .confirmationDialog(model.selected.map { model.ayahTitle($0) } ?? "", isPresented: $showAyahActions,
+        .confirmationDialog(model.selected.map { model.ayahTitle($0) } ?? "", isPresented: Binding(get: { model.ayahActions }, set: { model.ayahActions = $0 }),
                             titleVisibility: .visible) {
             if let key = model.selected {
                 Button(t("Recite from this verse")) { model.recite(from: key) }
@@ -89,7 +88,9 @@ struct MainView: View {
         }
     }
 
+    @ViewBuilder
     private var reader: some View {
+        #if os(tvOS)
         Button(action: readerClicked) { ReaderView(focused: readerFocused) }
             .buttonStyle(BareButtonStyle())
             .focused($readerFocused)
@@ -102,10 +103,28 @@ struct MainView: View {
             }
             // Back: ends the verse mode, closes the panel, leaves full screen; otherwise it is tvOS's own (Home).
             .onExitCommand(perform: model.ayahMode || model.showPanel || model.fullScreen ? { readerBack() } : nil)
+        #else
+        // Apple Vision Pro: look and pinch. A pinch on a verse selects it (TVPageView); a pinch and swipe turns the
+        // pages, right going forward as in a printed mushaf.
+        ReaderView(focused: false)
+            .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { value in
+                let dx = value.translation.width
+                guard abs(dx) > abs(value.translation.height) * 1.2 else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { model.turn(forward: dx > 0) }
+            })
+            .overlay(alignment: .topTrailing) {
+                if model.fullScreen {
+                    IconButton(icon: "arrow.down.right.and.arrow.up.left", label: t("Leave full screen")) {
+                        model.fullScreen = false
+                    }
+                    .padding(24)
+                }
+            }
+        #endif
     }
 
     private func readerClicked() {
-        if model.ayahMode { showAyahActions = true } else { model.startAyahMode() }
+        if model.ayahMode { model.ayahActions = true } else { model.startAyahMode() }
     }
 
     private func readerBack() {
@@ -176,7 +195,7 @@ struct TopBar: View {
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
         .background(TV.surface)
-        .focusSection()
+        .tvFocusSection()
     }
 }
 
@@ -226,7 +245,7 @@ struct SidebarView: View {
         }
         .padding(.top, 18)
         .padding(.horizontal, 14)
-        .focusSection()
+        .tvFocusSection()
     }
 
     private var currentSura: Int { model.firstAyah(on: model.rightPage)?.sura ?? 1 }
@@ -387,7 +406,7 @@ struct DockView: View {
         .padding(.top, 10)
         .padding(.bottom, 26)
         .background(TV.surfaceHigh)
-        .focusSection()
+        .tvFocusSection()
     }
 }
 
@@ -466,8 +485,8 @@ struct VersePanel: View {
             }
         }
         .padding(22)
-        .focusSection()
-        .onExitCommand(perform: onClose)
+        .tvFocusSection()
+        .tvExit(onClose)
     }
 
     private func paragraphs(_ s: String) -> [String] {

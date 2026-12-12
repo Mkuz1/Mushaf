@@ -70,7 +70,7 @@ struct TVTextModeView: View {
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 12)
-        .focusSection()
+        .tvFocusSection()
     }
 
     private func row(_ key: AyahKey) -> some View {

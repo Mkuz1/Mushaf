@@ -124,6 +124,28 @@ func t(_ format: String, _ args: CVarArg...) -> String {
 
 private enum TVStrings {
     static let table: [String: (fr: String, ar: String)] = [
+        "Leave full screen": ("Quitter le plein écran", "الخروج من ملء الشاشة"),
+        "Using Apple Vision Pro": ("Utiliser l'Apple Vision Pro", "استخدام Apple Vision Pro"),
+        "Look at the pages, pinch and swipe right to go forward, as in a printed mushaf, or left to go back. The arrows in the top bar turn the pages too.": (
+            "Regardez les pages, pincez et faites glisser vers la droite pour avancer, comme dans un mushaf imprimé, ou vers la gauche pour revenir. Les flèches de la barre du haut tournent aussi les pages.",
+            "انظر إلى الصفحات، ثم اقرص واسحب نحو اليمين للتقدّم كما في المصحف المطبوع، أو نحو اليسار للرجوع. وتقلّب الأسهم في الشريط العلوي الصفحات أيضًا."),
+        "Look at a verse and pinch: it is highlighted, with its options: recite from it, translation, tafsir and bookmark. Pinch beside the text to stop selecting.": (
+            "Regardez un verset et pincez : il est surligné, avec ses options : réciter à partir de lui, traduction, tafsir et signet. Pincez à côté du texte pour arrêter la sélection.",
+            "انظر إلى آية واقرص: تُظلَّل وتظهر خياراتها: التلاوة منها، الترجمة، التفسير والعلامة. اقرص خارج النص لإلغاء التحديد."),
+        "Play in the player recites from the page, or from the selected verse. The verse being recited is highlighted and the pages turn with it.": (
+            "Lecture, dans le lecteur, récite à partir de la page ou du verset choisi. Le verset récité est surligné et les pages tournent avec lui.",
+            "زر التشغيل في المشغّل يتلو من الصفحة أو من الآية المحددة، وتُظلَّل الآية المتلوّة وتتقلّب الصفحات معها."),
+        "The top bar has the pages, translation and tafsir, bookmark, two pages, full screen, settings and this help. The side menu lists the surahs, the juz and your bookmarks.": (
+            "La barre du haut contient les pages, la traduction et le tafsir, le signet, les deux pages, le plein écran, les réglages et cette aide. Le menu latéral liste les sourates, les juz' et vos signets.",
+            "في الشريط العلوي: الصفحات والترجمة والتفسير والعلامة والصفحتان وملء الشاشة والإعدادات وهذه المساعدة. وفي القائمة الجانبية: السور والأجزاء وعلاماتك."),
+        "Recitation options": ("Options de récitation", "خيارات التلاوة"),
+        "In the player: previous and next verse, and the recitation options (reciter, range and repeats).": (
+            "Dans le lecteur : verset précédent et suivant, et les options de récitation (récitateur, passage et répétitions).",
+            "في المشغّل: الآية السابقة والتالية، وخيارات التلاوة (القارئ والمقطع والتكرار)."),
+        "The window": ("La fenêtre", "النافذة"),
+        "Drag the bar below the window to move it, and its corner to make it bigger. In full screen, the button at the top right brings the menus back.": (
+            "Faites glisser la barre sous la fenêtre pour la déplacer, et son coin pour l'agrandir. En plein écran, le bouton en haut à droite fait revenir les menus.",
+            "اسحب الشريط أسفل النافذة لتحريكها، وزاويتها لتكبيرها. وفي ملء الشاشة، يعيد الزر في أعلى اليمين القوائم."),
         "Page %d": ("Page %d", "الصفحة %d"),
         "Juz %d": ("Juz' %d", "الجزء %d"),
         "Hizb %d": ("Hizb %d", "الحزب %d"),
