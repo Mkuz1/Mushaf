@@ -5,6 +5,10 @@
 name: Apple Vision Pro App Store
 
 on:
+  # A push to a development branch builds it for the simulator and captures the screenshots (no upload).
+  push:
+    branches: ["claude/**"]
+    paths: ["MushafVision/**", "MushafTV/Sources/**", ".github/workflows/appstore-vision.yml"]
   workflow_dispatch:
     inputs:
       build_number:
@@ -74,7 +78,7 @@ jobs:
           rm -f "$key"
 
   screenshots:
-    if: inputs.screenshots
+    if: inputs.screenshots || github.event_name == 'push'
     runs-on: xcode-27
     permissions:
       contents: write
