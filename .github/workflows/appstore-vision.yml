@@ -1,0 +1,113 @@
+# Mushaf for Apple Vision Pro (MushafVision): builds it, signs it automatically with the App Store Connect API
+# key and uploads it to App Store Connect, under the same app as the iPhone, iPad, Mac and Apple TV versions
+# (universal purchase). With "screenshots", also captures the App Store screenshots in the visionOS simulator and
+# pushes them to the vision-screenshots branch.
+name: Apple Vision Pro App Store
+
+on:
+  # A push to a development branch builds it for the simulator and captures the screenshots (no upload).
+  push:
+    branches: ["claude/**"]
+    paths: ["MushafVision/**", "MushafTV/Sources/**", ".github/workflows/appstore-vision.yml"]
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Build number (higher than any Vision Pro build uploaded before; empty for this workflow's run number)
+        required: false
+      upload:
+        description: Build and upload to App Store Connect
+        type: boolean
+        default: true
+      screenshots:
+        description: Capture the App Store screenshots
+        type: boolean
+        default: true
+
+jobs:
+  upload:
+    if: inputs.upload
+    runs-on: xcode-27
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: MushafVision
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: visionOS platform
+        run: xcodebuild -showsdks | grep -q xros || xcodebuild -downloadPlatform visionOS
+      - name: Project
+        run: |
+          brew install xcodegen >/dev/null
+          MUSHAF_BUILD="${{ inputs.build_number || github.run_number }}" ./make-project.sh
+      - name: Archive, sign and upload
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+          KEY: ${{ secrets.APPSTORE_KEY }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$KEY" > "$key"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
+                -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          # Archived unsigned: automatic signing would want a development profile, which Apple only makes for a
+          # team with a registered Apple Vision Pro. The export signs it for App Store distribution.
+          xcodebuild -project MushafVision.xcodeproj -scheme MushafVision -configuration Release \
+            -destination 'generic/platform=visionOS' -archivePath "$RUNNER_TEMP/MushafVision.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO archive > "$RUNNER_TEMP/archive.log" \
+            || { grep -B2 -A8 "error:" "$RUNNER_TEMP/archive.log" | head -150; exit 1; }
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/MushafVision.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
+          rm -f "$key"
+
+  screenshots:
+    if: inputs.screenshots || github.event_name == 'push'
+    runs-on: xcode-27
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)"
+      - name: visionOS simulator runtime
+        run: xcrun simctl list runtimes | grep -q visionOS || xcodebuild -downloadPlatform visionOS
+      - name: Simulator build
+        working-directory: MushafVision
+        run: |
+          brew install xcodegen >/dev/null
+          ./make-project.sh
+          xcodebuild -project MushafVision.xcodeproj -scheme MushafVision -configuration Debug -sdk xrsimulator \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/build.log" \
+            || { grep -B2 -A8 "error:" "$RUNNER_TEMP/build.log" | head -150; exit 1; }
+      - name: Capture
+        run: MushafVision/capture.sh "$RUNNER_TEMP/dd/Build/Products/Debug-xrsimulator/Mushaf.app"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vision-screenshots
+          path: ios-assets/appstore-assets/vision/
+      - name: Push to the vision-screenshots branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b vision-screenshots
+          git add ios-assets/appstore-assets/vision
+          git commit -m "Apple Vision Pro App Store screenshots"
+          git push -f origin vision-screenshots

@@ -116,7 +116,9 @@ struct HelpView: View {
         init(_ icon: String, _ title: String, _ text: String) { self.icon = icon; self.title = title; self.text = text }
     }
 
-    private let items: [Item] = [
+    private let items: [Item] = Device.isVision ? HelpView.visionItems : HelpView.remoteItems
+
+    private static let remoteItems: [Item] = [
         Item("arrow.left.arrow.right", "Turn the pages",
          "On the pages, swipe or press left and right. Left goes forward, as in a printed mushaf."),
         Item("hand.tap", "Choose a verse",
@@ -131,13 +133,29 @@ struct HelpView: View {
          "Back closes a panel or a menu, and leaves full screen. On the pages, it returns to the Apple TV Home screen."),
     ]
 
+    /// Apple Vision Pro: look at something and pinch your fingers together to tap it.
+    private static let visionItems: [Item] = [
+        Item("hand.draw", "Turn the pages",
+         "Look at the pages, pinch and swipe right to go forward, as in a printed mushaf, or left to go back. The arrows in the top bar turn the pages too."),
+        Item("hand.tap", "Choose a verse",
+         "Look at a verse and pinch: it is highlighted, with its options: recite from it, translation, tafsir and bookmark. Pinch beside the text to stop selecting."),
+        Item("play.circle", "Listen",
+         "Play in the player recites from the page, or from the selected verse. The verse being recited is highlighted and the pages turn with it."),
+        Item("sidebar.leading", "The top bar and the side menu",
+         "The top bar has the pages, translation and tafsir, bookmark, two pages, full screen, settings and this help. The side menu lists the surahs, the juz and your bookmarks."),
+        Item("slider.horizontal.3", "Recitation options",
+         "In the player: previous and next verse, and the recitation options (reciter, range and repeats)."),
+        Item("arrow.up.left.and.arrow.down.right", "The window",
+         "Drag the bar below the window to move it, and its corner to make it bigger. In full screen, the button at the top right brings the menus back."),
+    ]
+
     var body: some View {
         ZStack {
             LinearGradient(colors: [TV.emerald, TV.emeraldDeep], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             VStack(spacing: 30) {
                 HStack(spacing: 18) {
-                    Image(systemName: "appletvremote.gen4").font(.system(size: 54)).foregroundStyle(TV.gold)
-                    Text(t("Using the Siri Remote")).font(.system(size: 52, weight: .bold)).foregroundStyle(TV.gold)
+                    Image(systemName: Device.isVision ? "eye" : "appletvremote.gen4").font(.system(size: 54)).foregroundStyle(TV.gold)
+                    Text(t(Device.isVision ? "Using Apple Vision Pro" : "Using the Siri Remote")).font(.system(size: 52, weight: .bold)).foregroundStyle(TV.gold)
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 40), GridItem(.flexible(), spacing: 40)],
                           alignment: .leading, spacing: 34) {

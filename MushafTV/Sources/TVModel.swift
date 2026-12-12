@@ -219,6 +219,26 @@ final class TVModel {
 
     func endAyahMode() { ayahMode = false }
 
+    /// The selected verse's options (recite, translation, tafsir, bookmark) are showing.
+    var ayahActions = false
+
+    /// Apple Vision Pro: a pinch on the page at `point` (in the page image's pixels) selects the verse there and
+    /// shows its options; a pinch beside the text ends the selection.
+    func tapAyah(page p: Int, at point: CGPoint) {
+        guard let db else { return }
+        let glyphs = db.glyphs(page: p)
+        let hit = glyphs.first { $0.rect.insetBy(dx: -6, dy: -10).contains(point) }
+            ?? glyphs.filter { abs($0.rect.midY - point.y) < $0.rect.height }   // same line, nearest word
+                .min { abs($0.rect.midX - point.x) < abs($1.rect.midX - point.x) }
+        guard let key = hit?.key else {
+            endAyahMode()
+            return
+        }
+        selected = key
+        ayahMode = true
+        if showPanel { ensurePanelTexts() } else { ayahActions = true }
+    }
+
     func moveSelection(forward: Bool) {
         guard let db, let s = selected, let next = forward ? db.next(after: s) : db.previous(before: s) else { return }
         selected = next
