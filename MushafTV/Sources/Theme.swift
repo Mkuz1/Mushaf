@@ -124,6 +124,9 @@ func t(_ format: String, _ args: CVarArg...) -> String {
 
 private enum TVStrings {
     static let table: [String: (fr: String, ar: String)] = [
+        "Pinch a verse for its options · Pinch and swipe to turn the pages": (
+            "Pincez un verset pour ses options · Pincez et glissez pour tourner les pages",
+            "اقرص آية لخياراتها · اقرص واسحب لتقليب الصفحات"),
         "Leave full screen": ("Quitter le plein écran", "الخروج من ملء الشاشة"),
         "Using Apple Vision Pro": ("Utiliser l'Apple Vision Pro", "استخدام Apple Vision Pro"),
         "Look at the pages, pinch and swipe right to go forward, as in a printed mushaf, or left to go back. The arrows in the top bar turn the pages too.": (

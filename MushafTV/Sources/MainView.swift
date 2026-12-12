@@ -389,7 +389,7 @@ struct DockView: View {
                 }
                 .lineLimit(1)
             } else {
-                Text(t("Click the pages to choose a verse · Play/Pause to recite"))
+                Text(t(Device.isVision ? "Pinch a verse for its options · Pinch and swipe to turn the pages" : "Click the pages to choose a verse · Play/Pause to recite"))
                     .font(.system(size: 22)).foregroundStyle(TV.muted).lineLimit(1)
             }
             Spacer(minLength: 10)
