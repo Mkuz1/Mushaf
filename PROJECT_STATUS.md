@@ -9,7 +9,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-06._
 | | |
 |---|---|
 | Version | **1.10.13** (build 32; `flutter_app/pubspec.yaml`) |
-| Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), web reader |
+| Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), **Apple Vision Pro** (`MushafVision/`), web reader |
 | App Store | **Live on iPhone, iPad, Mac and Apple TV**: id6835142974 (iPhone/iPad approved 2026-12-02; native Mac 1.10.13 shown Ready for Sale in App Store Connect on 2026-12-03). The DMG stays as a direct-download alternative |
 | Google Play | **Live**: `com.mushaf.myapp` (the only MK app on Play) |
 | Downloads | Public repo **Mkuz1/Mushaf-releases** (`v1.10.13`, 2026-11-20) |
@@ -17,6 +17,8 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-06._
 
 ## Recent changes
 
+- 2026-12-12: **Apple Vision Pro app** (`MushafVision/`): a visionOS window sharing the Apple TV app's interface (`MushafTV/Sources`, remote commands now tvOS only via `Platform.swift`) and the Mac app's data/audio/text code; look and pinch (pinch a verse for its options, pinch and swipe to turn pages). Built, uploaded and screenshotted by `appstore-vision.yml`; listing via `appstore-listing.yml` with platform VISION_OS (screenshots in `ios-assets/appstore-assets/vision/`). Same App Store record (universal purchase).
+- 2026-12-08: Mushaf was missing from the EU App Stores because the account's Digital Services Act trader status was In Review since 2026-11-17; now Active (DAC7 Active too) and the app is live in the EU. DSA/DAC7 (App Store Connect → Business → Compliance) aren't in the API: check them for every new app.
 - 2026-12-07: App Store listing text (`ios-assets/appstore-metadata/listing.json`): removed stray hard line breaks ("ongoing charity", "offert en aumône", the reciter list in EN/FR/AR description + descriptionMac); French Mac text "ou par un glissement sur le trackpad". Reaches App Store Connect only when the App Store listing workflow is next run (manual).
 - 2026-12-07: **Follow MK Apps** row on the website: icon buttons for the official MK Apps Instagram, Facebook, Threads and TikTok (the accounts connected in MK Publish), under the "More free apps by MK" box; the same links added as `sameAs` on the MK Apps organization in the JSON-LD.
 - 2026-11-27: **Website security headers** (MK Apps security review): CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy and Permissions-Policy for every page, in `website/_headers`. The CSP lists exactly the hosts the site uses (Google Fonts, GitHub API, Cloudflare Web Analytics); if you add a new script, font, embed or API host, add it to the CSP or it will be blocked.

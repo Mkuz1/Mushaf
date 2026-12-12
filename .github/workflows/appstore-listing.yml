@@ -10,7 +10,7 @@ on:
       platform:
         description: IOS (iPhone and iPad), MAC_OS or TV_OS (Apple TV)
         type: choice
-        options: [IOS, MAC_OS, TV_OS]
+        options: [IOS, MAC_OS, TV_OS, VISION_OS]
         default: IOS
       copyright:
         description: Copyright line, e.g. "2026 Your Name" (empty to leave it as is)

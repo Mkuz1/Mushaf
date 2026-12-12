@@ -86,6 +86,16 @@ struct TVPageView: View {
                 Image(uiImage: image).resizable().interpolation(.high).renderingMode(.template).foregroundStyle(ink)
                 allahLayer(image)
                 highlights
+                #if !os(tvOS)
+                GeometryReader { geo in
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture(coordinateSpace: .local) { location in
+                            let s = Quran.pageImageSize.width / geo.size.width
+                            model.tapAyah(page: page, at: CGPoint(x: location.x * s, y: location.y * s))
+                        }
+                }
+                #endif
             } else {
                 ProgressView()
             }

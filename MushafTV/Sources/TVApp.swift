@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 
+#if os(tvOS)
 @main
 struct MushafTVApp: App {
     @State private var model = TVModel()
@@ -16,6 +17,7 @@ struct MushafTVApp: App {
         }
     }
 }
+#endif
 
 struct RootView: View {
     @Environment(TVModel.self) private var model
