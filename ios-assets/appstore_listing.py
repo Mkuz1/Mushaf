@@ -24,7 +24,7 @@ import requests
 API = 'https://api.appstoreconnect.apple.com'
 HERE = Path(__file__).resolve().parent
 failures = []
-# IOS (iPhone and iPad) or MAC_OS: set by --platform.
+# IOS (iPhone and iPad), MAC_OS, TV_OS or VISION_OS: set by --platform.
 PLATFORM = 'IOS'
 # --withdraw: take a version waiting for review back, to change it.
 WITHDRAW = False
@@ -275,7 +275,7 @@ def version_texts(api, ver, cfg, meta, first_version):
                 api.get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")['data']}
     out = {}
     for lang, locale in cfg['locales'].items():
-        description = meta[lang][{'MAC_OS': 'descriptionMac', 'TV_OS': 'descriptionTV'}.get(PLATFORM, 'description')]
+        description = meta[lang][{'MAC_OS': 'descriptionMac', 'TV_OS': 'descriptionTV', 'VISION_OS': 'descriptionVision'}.get(PLATFORM, 'description')]
         attrs = {'description': description, 'keywords': meta[lang]['keywords'],
                  'promotionalText': meta[lang]['promotionalText'],
                  'supportUrl': cfg['supportUrl'], 'marketingUrl': cfg['marketingUrl']}
@@ -300,7 +300,7 @@ def version_texts(api, ver, cfg, meta, first_version):
 
 @step('Build')
 def attach_build(api, app, ver, cfg):
-    if PLATFORM in ('MAC_OS', 'TV_OS'):
+    if PLATFORM in ('MAC_OS', 'TV_OS', 'VISION_OS'):
         # The Mac and Apple TV builds are numbered by their workflow's runs: the latest one of this version.
         builds = api.get('/v1/builds', **{'filter[app]': app['id'], 'filter[preReleaseVersion.version]': cfg['version'],
                                            'filter[preReleaseVersion.platform]': PLATFORM, 'sort': '-uploadedDate',
@@ -328,6 +328,7 @@ SHOTS = [
 ]
 SHOTS_MAC = [(['mac'], ['APP_DESKTOP'])]
 SHOTS_TV = [(['tv'], ['APP_APPLE_TV'])]
+SHOTS_VISION = [(['vision'], ['APP_APPLE_VISION_PRO'])]
 
 
 def upload_shot(api, set_id, path):
@@ -352,7 +353,7 @@ def screenshots(api, locs, cfg):
     for lang, loc in locs.items():
         sets = {s['attributes']['screenshotDisplayType']: s for s in
                 api.get(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets", limit=50)['data']}
-        for folders, types in {'MAC_OS': SHOTS_MAC, 'TV_OS': SHOTS_TV}.get(PLATFORM, SHOTS):
+        for folders, types in {'MAC_OS': SHOTS_MAC, 'TV_OS': SHOTS_TV, 'VISION_OS': SHOTS_VISION}.get(PLATFORM, SHOTS):
             folder = ' + '.join(folders)
             files = [f for d in folders for f in sorted((root / d / lang).glob('*.png'))][:10]
             if not files:
@@ -400,7 +401,7 @@ def screenshots(api, locs, cfg):
 @step('App Review information')
 def review(api, ver, cfg):
     video = os.environ.get('REVIEW_VIDEO', '').strip()
-    notes = cfg[{'MAC_OS': 'reviewNotesMac', 'TV_OS': 'reviewNotesTV'}.get(PLATFORM, 'reviewNotes')].replace('{video}', video or '(link to follow)')
+    notes = cfg[{'MAC_OS': 'reviewNotesMac', 'TV_OS': 'reviewNotesTV', 'VISION_OS': 'reviewNotesVision'}.get(PLATFORM, 'reviewNotes')].replace('{video}', video or '(link to follow)')
     attrs = {'notes': notes, 'demoAccountRequired': False}
     # The App Review contact, from the run's inputs (masked in the logs; never stored in this public repo).
     for k, env in (('contactFirstName', 'REVIEW_FIRST_NAME'), ('contactLastName', 'REVIEW_LAST_NAME'),
@@ -475,7 +476,7 @@ def main():
     ap.add_argument('--submit', action='store_true', help='also submit the version for review')
     ap.add_argument('--copyright', default='')
     ap.add_argument('--withdraw', action='store_true', help='take a version waiting for review back first')
-    ap.add_argument('--platform', default='IOS', choices=['IOS', 'MAC_OS', 'TV_OS'])
+    ap.add_argument('--platform', default='IOS', choices=['IOS', 'MAC_OS', 'TV_OS', 'VISION_OS'])
     ap.add_argument('--submit-only', action='store_true', help='only (re)submit: change nothing else')
     args = ap.parse_args()
     listing = json.loads((HERE / 'appstore-metadata' / 'listing.json').read_text())
