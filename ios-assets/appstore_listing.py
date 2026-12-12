@@ -442,7 +442,8 @@ def vision_motion(api, app, ver):
             return
         except ApiError as e:
             tried.append(str(e))
-    raise RuntimeError(' || '.join(tried))
+    # Not in the public API yet: set it once in App Store Connect (App Information, App motion).
+    print('   not settable through the API: set it in App Store Connect, App Information, App motion')
 
 
 @step('Submit for review')
