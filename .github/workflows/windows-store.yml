@@ -1,0 +1,141 @@
+# Microsoft Store: builds the Windows app as an MSIX package (identity MKOUSSA.MushafMadinahQuran,
+# Store ID 9P88QHDM88C8; the Store signs it) with --dart-define=APPSTORE=true (no GitHub update check,
+# no other-platform downloads). Run it by hand, or change store/winstore/BUILD.
+#
+# Outputs: the "winstore" artifact, and the same files on the "winstore-<version>" branch of the public
+# Mkuz1/Mushaf-releases repo (package split under 95 MB, GitHub's file limit, plus the Store
+# screenshots from store/winstore/screenshots), where Partner Center in the browser can fetch them.
+# Delete that branch once the submission is in.
+#
+# Sending to the Store (tools/msstore_submit.py, secrets MSSTORE_TENANT_ID / MSSTORE_CLIENT_ID /
+# MSSTORE_CLIENT_SECRET of the Partner Center Entra app "MK Store Upload"):
+# - run by hand with "submit" ticked, or put [store-submit] in the commit message that changes BUILD:
+#   the new package replaces the old one in a new submission (same listing) and goes to certification.
+# - [store-check] in a commit message that changes store/winstore/CHECK only signs in and prints the
+#   app's state (no build).
+name: Windows Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: Send the new package to the Store for certification
+        type: boolean
+        default: false
+  push:
+    branches: [main, "claude/**"]
+    paths: ["store/winstore/BUILD", "store/winstore/CHECK"]
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.47.7
+  STORE_ID: 9P88QHDM88C8
+
+jobs:
+  check:
+    if: contains(github.event.head_commit.message, '[store-check]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign in to the Store API and show the app's state
+        env:
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: python3 tools/msstore_submit.py check "$STORE_ID"
+
+  msix:
+    if: ${{ !contains(github.event.head_commit.message, '[store-check]') }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Build
+        working-directory: flutter_app
+        run: |
+          flutter pub get
+          flutter build windows --release --dart-define=APPSTORE=true
+      - name: Pack the MSIX
+        run: |
+          pip install --quiet pillow
+          $release = "flutter_app\build\windows\x64\runner\Release"
+          # The Visual C++ runtime next to the exe, as in the installer build.
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:WINDIR\System32\$dll" $release
+          }
+          $v = (Select-String -Path flutter_app\pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
+          python tools/winstore_msix.py $release $v layout
+          $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          New-Item -ItemType Directory -Force out\package | Out-Null
+          & $makeappx.FullName pack /d layout /p "out\Mushaf-$v.msix" /o
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "V=$v" | Out-File -Append $env:GITHUB_ENV
+          Get-ChildItem out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winstore-msix
+          path: out/
+          retention-days: 7
+
+  publish:
+    needs: msix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: winstore-msix
+          path: in
+      - name: Split the package and add the screenshots
+        run: |
+          V=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' flutter_app/pubspec.yaml)
+          mkdir -p out/package
+          split -b 95m -d "in/Mushaf-$V.msix" "out/package/Mushaf-$V.msix.part"
+          sha256sum "in/Mushaf-$V.msix" | cut -d' ' -f1 > "out/package/Mushaf-$V.msix.sha256"
+          cp -r store/winstore/screenshots out/screenshots
+          ls -lR out
+          echo "V=$V" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winstore
+          path: out
+          retention-days: 14
+      - name: Put the files on the public releases repo (branch winstore-<version>)
+        env:
+          GH_TOKEN: ${{ secrets.MUSHAF_RELEASES_TOKEN }}
+        run: |
+          cd out
+          git init -q && git checkout -q -b "winstore-$V" && git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Microsoft Store files for Mushaf $V"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/Mkuz1/Mushaf-releases.git" "winstore-$V"
+          echo "pushed to Mkuz1/Mushaf-releases branch winstore-$V"
+
+  submit:
+    needs: msix
+    if: inputs.submit || contains(github.event.head_commit.message, '[store-submit]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: winstore-msix
+          path: in
+      - name: Send the package to the Microsoft Store for certification
+        env:
+          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        run: python3 tools/msstore_submit.py submit "$STORE_ID" "$(ls in/*.msix | head -1)"
