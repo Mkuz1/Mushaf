@@ -1,0 +1,92 @@
+{
+ "common": {
+  "storeId": "9P88QHDM88C8",
+  "identity": "MKOUSSA.MushafMadinahQuran",
+  "category": "BooksAndReference",
+  "subcategory": "Reference",
+  "privacyUrl": "https://www.mushafapp.com/privacy.html",
+  "website": "https://www.mushafapp.com",
+  "copyright": "© 2026 MK Apps",
+  "developedBy": "MK Apps"
+ },
+ "locales": {
+  "en-us": {
+   "title": "Mushaf — Madinah Quran",
+   "shortDescription": "The authentic Madinah Mushaf on Windows: the real printed pages, 26 reciters ayah by ayah, translation and tafsir, offline. A Sadaqa Jariyah, free, no ads.",
+   "description": "The authentic Madinah Mushaf (King Fahd Complex printing, Hafs narration, 604 pages), offered as an ongoing charity (Sadaqa Jariyah). No ads, no accounts, no tracking.\n\nREAD IT AS IT WAS PRINTED\n• The real printed pages, in a gold-and-green frame, every name of Allah in red\n• Classic, Coloured and Night page styles, with brightness control\n• Full-screen reading: just the page; click it for the controls\n• Two pages side by side on your PC screen, like an open mushaf\n• Colours by subject: each passage of the mushaf in its own colour\n\nLISTEN, VERSE BY VERSE\n• 26 reciters, Salah Bukhatir by default: Abdul Basit, Al-Husary, Al-Minshawi, Alafasy, As-Sudais, Ash-Shuraim, Al-Muaiqly, Al-Ghamdi and more\n• The ayah being recited is highlighted and the page follows\n• Repeat each ayah or a whole range, up to ∞, to memorise\n• Recitation keeps playing while you work in other windows\n\nUNDERSTAND\n• The Translation & Tafsir view: the surah ayah by ayah, Arabic, translation or both, with tafsir\n• Translations (Saheeh International, Hamidullah) and tafsir (Ibn Kathir, Al-Muyassar, Al-Mukhtasar)\n• Notes on any ayah; share an ayah as a beautiful image\n\nFIND YOUR WAY\n• Surahs, juz' and all 240 hizb quarters, search, ribbon bookmarks and notes, in one side menu\n• Continue reading or listening exactly where you stopped\n• A Friday reminder to read Surat Al-Kahf\n\nYOURS, OFFLINE\n• Download all 604 pages once and read without a connection\n• Arabic, English and French\n\nAlso in your browser at www.mushafapp.com",
+   "features": [
+    "The real Madinah Mushaf pages (King Fahd Complex, Hafs, 604 pages)",
+    "Two pages side by side, like an open mushaf",
+    "26 reciters, ayah by ayah, with the ayah highlighted",
+    "Repeat an ayah or a range up to ∞ to memorise",
+    "Translation & Tafsir view (Ibn Kathir, Al-Muyassar, Al-Mukhtasar)",
+    "Classic, Coloured and Night page styles",
+    "Surahs, juz', 240 hizb quarters, search, bookmarks and notes",
+    "Continue reading or listening where you stopped",
+    "Friday reminder to read Surat Al-Kahf",
+    "Works offline; Arabic, English and French"
+   ],
+   "keywords": [
+    "quran",
+    "mushaf",
+    "koran",
+    "madinah",
+    "recitation",
+    "tafsir",
+    "hafs"
+   ]
+  },
+  "ar-sa": {
+   "title": "Mushaf — Madinah Quran",
+   "shortDescription": "مصحف المدينة الأصلي على ويندوز: الصفحات المطبوعة الأصلية، ٢٦ قارئًا آيةً بآية، ترجمة وتفسير، ودون إنترنت. صدقة جارية مجانية بلا إعلانات.",
+   "description": "مصحف المدينة المنورة الأصلي (طبعة مجمع الملك فهد، برواية حفص، ٦٠٤ صفحات)، صدقةً جارية.\nبدون إعلانات ولا حسابات ولا تتبّع.\n\nاقرأه كما طُبع\n• الصفحات المطبوعة الأصلية بإطار ذهبي وأخضر، ولفظ الجلالة بالأحمر\n• المصحف الكلاسيكي والملوّن والليلي، مع ضبط السطوع\n• القراءة بملء الشاشة: الصفحة وحدها، انقرها لإظهار الأزرار\n• صفحتان متقابلتان على شاشة حاسوبك كمصحف مفتوح\n• ألوان المواضيع: كل مقطع من المصحف بلون خاص\n\nاستمع آيةً بآية\n• ٢٦ قارئًا، وصلاح بو خاطر افتراضيًا: عبد الباسط، الحصري، المنشاوي، العفاسي، السديس، الشريم، المعيقلي، الغامدي وغيرهم\n• الآية المتلوّة مظلّلة والصفحة تتبعها\n• كرّر الآية أو نطاقًا كاملًا حتى ∞ للحفظ\n• تستمر التلاوة وأنت تعمل في نوافذ أخرى\n\nافهم\n• عرض الترجمة والتفسير: السورة آيةً بآية، بالعربية أو الترجمة أو كليهما، مع التفسير\n• ترجمات (صحيح إنترناشونال، حميد الله) وتفاسير (ابن كثير، الميسّر، المختصر)\n• ملاحظات على أي آية، ومشاركة الآية كصورة جميلة\n\nانتقل أينما شئت\n• السور والأجزاء وأرباع الأحزاب الـ٢٤٠ والبحث والعلامات والملاحظات في قائمة جانبية واحدة\n• تابع القراءة أو الاستماع من حيث توقفت\n• تذكير يوم الجمعة بقراءة سورة الكهف\n\nمصحفك دون إنترنت\n• حمّل الصفحات الـ٦٠٤ مرة واحدة واقرأ دون اتصال\n• الواجهة بالعربية والإنجليزية والفرنسية\n\nويمكنك القراءة في المتصفح: www.mushafapp.com",
+   "features": [
+    "صفحات مصحف المدينة الأصلية (مجمع الملك فهد، حفص، ٦٠٤ صفحات)",
+    "صفحتان متقابلتان كمصحف مفتوح",
+    "٢٦ قارئًا آيةً بآية مع تظليل الآية",
+    "كرّر الآية أو نطاقًا حتى ∞ للحفظ",
+    "عرض الترجمة والتفسير (ابن كثير، الميسّر، المختصر)",
+    "المصحف الكلاسيكي والملوّن والليلي",
+    "السور والأجزاء وأرباع الأحزاب الـ٢٤٠ والبحث والعلامات والملاحظات",
+    "تابع القراءة أو الاستماع من حيث توقفت",
+    "تذكير يوم الجمعة بقراءة سورة الكهف",
+    "يعمل دون إنترنت؛ بالعربية والإنجليزية والفرنسية"
+   ],
+   "keywords": [
+    "قرآن",
+    "مصحف",
+    "القرآن الكريم",
+    "تلاوة",
+    "تفسير",
+    "حفظ",
+    "ختمة"
+   ]
+  },
+  "fr-fr": {
+   "title": "Mushaf — Madinah Quran",
+   "shortDescription": "Le Mushaf authentique de Médine sur Windows : les vraies pages imprimées, 26 récitateurs verset par verset, traduction et tafsir, hors ligne. Une Sadaqa Jariya, gratuite, sans pub.",
+   "description": "Le Mushaf authentique de Médine (impression du Complexe du Roi Fahd, lecture Hafs, 604 pages), offert en aumône continue (Sadaqa Jariyah). Sans publicité, sans compte, sans suivi.\n\nLISEZ-LE TEL QU'IMPRIMÉ\n• Les vraies pages imprimées, dans un cadre or et vert, le nom d'Allah en rouge\n• Styles Classique, Coloré et Nuit, avec réglage de la luminosité\n• Lecture plein écran : rien que la page ; cliquez dessus pour les commandes\n• Double page sur l'écran de votre PC, comme un mushaf ouvert\n• Couleurs par thème : chaque passage du mushaf dans sa couleur\n\nÉCOUTEZ, VERSET PAR VERSET\n• 26 récitateurs, Salah Bukhatir par défaut : Abdul Basit, Al-Husary, Al-Minshawi, Alafasy, As-Sudais, Ash-Shuraim, Al-Muaiqly, Al-Ghamdi et d'autres\n• Le verset récité est surligné et la page suit\n• Répétez un verset ou tout un passage, jusqu'à ∞, pour mémoriser\n• La récitation continue pendant que vous travaillez dans d'autres fenêtres\n\nCOMPRENEZ\n• La vue Traduction et tafsir : la sourate verset par verset, arabe, traduction ou les deux, avec le tafsir\n• Traductions (Saheeh International, Hamidullah) et tafsirs (Ibn Kathir, Al-Muyassar, Al-Mukhtasar)\n• Notes sur chaque verset ; partagez un verset en belle image\n\nTROUVEZ VOTRE CHEMIN\n• Sourates, juz' et les 240 quarts de hizb, recherche, signets et notes, dans un menu latéral\n• Reprenez la lecture ou l'écoute là où vous vous êtes arrêté\n• Un rappel du vendredi pour lire la sourate Al-Kahf\n\nÀ VOUS, HORS LIGNE\n• Téléchargez les 604 pages une fois et lisez sans connexion\n• Arabe, anglais et français\n\nAussi dans votre navigateur : www.mushafapp.com",
+   "features": [
+    "Les vraies pages du Mushaf de Médine (Complexe du Roi Fahd, Hafs, 604 pages)",
+    "Double page, comme un mushaf ouvert",
+    "26 récitateurs, verset par verset, verset surligné",
+    "Répétez un verset ou un passage jusqu'à ∞ pour mémoriser",
+    "Vue Traduction et tafsir (Ibn Kathir, Al-Muyassar, Al-Mukhtasar)",
+    "Styles Classique, Coloré et Nuit",
+    "Sourates, juz', 240 quarts de hizb, recherche, signets et notes",
+    "Reprenez la lecture ou l'écoute là où vous vous êtes arrêté",
+    "Rappel du vendredi pour lire la sourate Al-Kahf",
+    "Fonctionne hors ligne ; arabe, anglais et français"
+   ],
+   "keywords": [
+    "coran",
+    "mushaf",
+    "quran",
+    "médine",
+    "récitation",
+    "tafsir",
+    "hafs"
+   ]
+  }
+ }
+}
