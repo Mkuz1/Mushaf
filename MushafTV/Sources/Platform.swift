@@ -31,6 +31,36 @@ extension View {
     }
 }
 
+extension View {
+    /// The settings, recitation and help screens: full screen on the Apple TV (Back closes them); on Apple Vision
+    /// Pro a window sheet, with a close button (there is no Back button to press).
+    @ViewBuilder
+    func modalScreen<Item: Identifiable, Content: View>(item: Binding<Item?>, onDismiss: @escaping () -> Void,
+                                                        @ViewBuilder content: @escaping (Item) -> Content) -> some View {
+        #if os(tvOS)
+        fullScreenCover(item: item, onDismiss: onDismiss, content: content)
+        #else
+        sheet(item: item, onDismiss: onDismiss, content: content)
+        #endif
+    }
+
+    /// A close button in the navigation bar, on Apple Vision Pro only.
+    @ViewBuilder
+    func visionCloseButton(_ close: @escaping () -> Void) -> some View {
+        #if os(tvOS)
+        self
+        #else
+        toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(action: close) { Label(t("Close"), systemImage: "xmark") }
+                    .labelStyle(.iconOnly)
+                    .accessibilityLabel(t("Close"))
+            }
+        }
+        #endif
+    }
+}
+
 enum Device {
     #if os(visionOS)
     static let isVision = true

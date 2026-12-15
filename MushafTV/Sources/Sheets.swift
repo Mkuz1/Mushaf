@@ -35,6 +35,7 @@ struct RecitationSheet: View {
                 }
             }
             .navigationTitle(t("Recitation"))
+            .visionCloseButton(close)
         }
     }
 }
@@ -91,7 +92,7 @@ struct SettingsSheet: View {
                     }
                 }
                 Section {
-                    Button(t("How to use the remote")) { showHelp() }
+                    Button(t(Device.isVision ? "Help" : "How to use the remote")) { showHelp() }
                     Button(t("Opening page")) {
                         model.showDedication = true
                         close()
@@ -101,6 +102,7 @@ struct SettingsSheet: View {
                 }
             }
             .navigationTitle(t("Settings"))
+            .visionCloseButton(close)
         }
     }
 }

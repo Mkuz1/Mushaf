@@ -60,4 +60,12 @@ for lang in en fr ar; do
   shot "$OUT/$lang/06.png" 25 -language $lang -tvHelpSeen NO -screen help -tvTheme Coloured
   shot "$OUT/$lang/07.png" 20 -language $lang -tvHelpSeen YES -screen dedication -page 1
 done
+# Checks, not for the App Store: the settings and recitation screens open as from their buttons.
+CHECK=check
+mkdir -p "$CHECK"
+for lang in en ar; do
+  for screen in settings recitation; do
+    shot "$CHECK/$lang-$screen.png" 30 -language $lang -tvHelpSeen YES -screen $screen -page 2 -tvTheme Coloured
+  done
+done
 limit 30 xcrun simctl terminate "$UDID" $ID 2>/dev/null
