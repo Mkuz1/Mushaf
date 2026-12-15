@@ -102,12 +102,14 @@ jobs:
         if: always()
         with:
           name: vision-screenshots
-          path: ios-assets/appstore-assets/vision/
+          path: |
+            ios-assets/appstore-assets/vision/
+            MushafVision/check/
       - name: Push to the vision-screenshots branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b vision-screenshots
-          git add ios-assets/appstore-assets/vision
+          git add ios-assets/appstore-assets/vision MushafVision/check
           git commit -m "Apple Vision Pro App Store screenshots"
           git push -f origin vision-screenshots

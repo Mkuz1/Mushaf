@@ -59,7 +59,16 @@ struct MainView: View {
             focusReader()
             if !model.helpSeen { sheet = .help }
         }
-        .fullScreenCover(item: $sheet, onDismiss: {
+        #if DEBUG
+        // Checks in the simulator: -screen settings|recitation opens that screen as its button does.
+        .task {
+            guard let screen = UserDefaults.standard.string(forKey: "screen"),
+                  let kind = SheetKind(rawValue: screen), kind != .help else { return }
+            try? await Task.sleep(for: .seconds(4))
+            sheet = kind
+        }
+        #endif
+        .modalScreen(item: $sheet, onDismiss: {
             model.helpSeen = true
             focusReader()
         }) { kind in
@@ -73,6 +82,9 @@ struct MainView: View {
             .environment(model)
             .environment(\.layoutDirection, Localizer.shared.language.layoutDirection)
             .presentationBackground(TV.surface)
+            #if os(visionOS)
+            .frame(minWidth: kind == .help ? 1500 : 820, minHeight: kind == .help ? 1000 : 760)
+            #endif
         }
         .confirmationDialog(model.selected.map { model.ayahTitle($0) } ?? "", isPresented: Binding(get: { model.ayahActions }, set: { model.ayahActions = $0 }),
                             titleVisibility: .visible) {
