@@ -42,7 +42,9 @@ for lang in en ar; do
   link "mushaf://sync"; screen "$lang-5-sync-on"
   quit
   # Subject colours, with their titles above the pages; the next page shows they change with it.
-  defaults delete $ID syncCode 2>/dev/null
+  # Without sync (the test code's mailbox holds another device's settings, language included).
+  for k in syncCode syncBase syncLocal syncLast; do defaults delete $ID $k 2>/dev/null; done
+  defaults write $ID language "$lang"
   defaults write $ID subjects -bool true
   launch
   link "mushaf://surah/18"; grab "$lang-6-subjects"
