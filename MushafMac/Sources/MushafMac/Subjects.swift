@@ -80,6 +80,8 @@ struct SubjectKeyBar: View {
     let subjects: [Subject]
     let surahName: (Int) -> String
     var fontSize: CGFloat = 12
+    /// The chips' fill: the window's background by default; the TV app passes its own dark surface.
+    var fill: Color? = nil
 
     var body: some View {
         // One row, centred when it fits, else scrolled sideways.
@@ -98,7 +100,9 @@ struct SubjectKeyBar: View {
                 }
                 .padding(.horizontal, fontSize * 0.85)
                 .padding(.vertical, fontSize / 3)
-                .background(Capsule().fill(.background.opacity(0.88)))
+                .background {
+                    if let fill { Capsule().fill(fill) } else { Capsule().fill(.background.opacity(0.88)) }
+                }
                 .overlay(Capsule().strokeBorder(s.color, lineWidth: 1.5))
             }
         }

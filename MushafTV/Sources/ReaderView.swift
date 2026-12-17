@@ -26,7 +26,7 @@ struct ReaderView: View {
             if model.showSubjects, let db = model.db {
                 let pages = [model.rightPage] + (model.leftPage.map { [$0] } ?? [])
                 SubjectKeyBar(subjects: Subject.on(pages: pages, ayahs: { db.ayahs(page: $0) }),
-                              surahName: model.surahName, fontSize: 20)
+                              surahName: model.surahName, fontSize: 20, fill: TV.surface.opacity(0.94))
                     .foregroundStyle(TV.onSurface)
                     .padding(.top, 10)
                     .allowsHitTesting(false)
