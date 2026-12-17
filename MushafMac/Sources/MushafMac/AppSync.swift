@@ -201,7 +201,7 @@ struct SyncSheet: View {
             }
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 10).fill(Color.secondary.opacity(0.1)))
-            Text(tr("To sync another device, choose Sync between devices there (in Settings on a phone or tablet, in the File menu on a Mac), then I Have a Code, and enter these six words."))
+            Text(tr("To sync another device, choose Sync between devices there (in Settings on a phone, tablet or Apple TV, in the File menu on a Mac), then I Have a Code, and enter these six words."))
                 .fixedSize(horizontal: false, vertical: true)
             Text(tr("Keep the code private: anyone who has it can see your synced notes and bookmarks."))
                 .font(.callout).foregroundStyle(.secondary)

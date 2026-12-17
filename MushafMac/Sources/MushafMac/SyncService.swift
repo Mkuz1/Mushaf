@@ -5,6 +5,8 @@ import FoundationNetworking
 #endif
 #if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
 #endif
 
 /// What sync reads from and writes into: the app's bookmarks, notes, settings and reading position.
@@ -117,10 +119,15 @@ final class SyncService {
                 await self?.syncNow()
             }
         }
-        #if canImport(AppKit)
+        #if canImport(AppKit) || canImport(UIKit)
         // Back in the app: fetch what changed elsewhere. Leaving it: send what changed here.
         if observers.isEmpty {
-            for name in [NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification] {
+            #if canImport(AppKit)
+            let names = [NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification]
+            #else
+            let names = [UIApplication.didBecomeActiveNotification, UIApplication.willResignActiveNotification]
+            #endif
+            for name in names {
                 observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                     Task { @MainActor in await self?.syncNow() }
                 })

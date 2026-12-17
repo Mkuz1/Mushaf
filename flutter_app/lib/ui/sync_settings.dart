@@ -136,7 +136,7 @@ class _SyncDialogState extends State<SyncDialog> {
             ),
             const SizedBox(height: 12),
             Text(tr(
-                'To sync another device, choose Sync between devices there (in Settings on a phone or tablet, in the File menu on a Mac), then I Have a Code, and enter these six words.')),
+                'To sync another device, choose Sync between devices there (in Settings on a phone, tablet or Apple TV, in the File menu on a Mac), then I Have a Code, and enter these six words.')),
             const SizedBox(height: 8),
             Text(tr('Keep the code private: anyone who has it can see your synced notes and bookmarks.'),
                 style: theme.textTheme.bodySmall),

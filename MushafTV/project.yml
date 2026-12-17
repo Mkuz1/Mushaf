@@ -28,6 +28,9 @@ targets:
       - path: ../MushafMac/Sources/MushafMac/Localization.swift
       - path: ../MushafMac/Sources/MushafMac/TextLibrary.swift
       - path: ../MushafMac/Sources/MushafMac/PageWords.swift
+      - path: ../MushafMac/Sources/MushafMac/SyncCore.swift
+      - path: ../MushafMac/Sources/MushafMac/SyncService.swift
+      - path: ../MushafMac/Sources/MushafMac/SyncWords.swift
     dependencies:
       - sdk: libsqlite3.tbd
     info:

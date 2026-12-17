@@ -237,9 +237,9 @@ const Map<String, (String, String)> stringsTable = {
     'يحتفظ هذا الجهاز بعلاماته وملاحظاته وإعداداته. لحذف النسخة المزامنة من الخادم أيضًا، اختر إيقاف وحذف: عندها تتوقف الأجهزة الأخرى التي تستخدم هذا الرمز عن المزامنة أيضًا.'),
   'Could not reach the sync server': ('Impossible de joindre le serveur de synchronisation', 'تعذّر الوصول إلى خادم المزامنة'),
   'Your sync code': ('Votre code de synchronisation', 'رمز المزامنة الخاص بك'),
-  'To sync another device, choose Sync between devices there (in Settings on a phone or tablet, in the File menu on a Mac), then I Have a Code, and enter these six words.': (
-    'Pour synchroniser un autre appareil, choisissez-y Synchronisation entre appareils (dans les Réglages sur un téléphone ou une tablette, dans le menu Fichier sur un Mac), puis J\'ai un code, et saisissez ces six mots.',
-    'لمزامنة جهاز آخر، اختر فيه المزامنة بين الأجهزة (من الإعدادات على الهاتف أو الجهاز اللوحي، ومن قائمة ملف على الماك)، ثم لديّ رمز، وأدخل هذه الكلمات الست.'),
+  'To sync another device, choose Sync between devices there (in Settings on a phone, tablet or Apple TV, in the File menu on a Mac), then I Have a Code, and enter these six words.': (
+    'Pour synchroniser un autre appareil, choisissez-y Synchronisation entre appareils (dans les Réglages sur un téléphone, une tablette ou une Apple TV, dans le menu Fichier sur un Mac), puis J\'ai un code, et saisissez ces six mots.',
+    'لمزامنة جهاز آخر، اختر فيه المزامنة بين الأجهزة (من الإعدادات على الهاتف أو الجهاز اللوحي أو Apple TV، ومن قائمة ملف على الماك)، ثم لديّ رمز، وأدخل هذه الكلمات الست.'),
   'Keep the code private: anyone who has it can see your synced notes and bookmarks.': ('Gardez ce code pour vous : toute personne qui le connaît peut voir vos notes et signets synchronisés.', 'احتفظ بالرمز لنفسك: كل من يعرفه يمكنه رؤية ملاحظاتك وعلاماتك المزامنة.'),
   'Turn Off and Erase': ('Désactiver et effacer', 'إيقاف وحذف'),
   'Turn Off': ('Désactiver', 'إيقاف'),

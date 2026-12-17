@@ -12,13 +12,17 @@ import 'package:quran_reader_hd/core/storage.dart';
 import 'package:quran_reader_hd/data/meta.dart';
 import 'package:quran_reader_hd/main.dart';
 import 'package:quran_reader_hd/ui/page_widget.dart';
+import 'package:quran_reader_hd/ui/reader.dart' show zoomEnabled;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screenshot_surahs.dart';
 
 /// Pinch to zoom must leave every existing gesture as it was: swipe turns pages, a tap selects, a double tap
-/// plays, a long press opens the menu, and the mouse wheel turns pages.
+/// plays, a long press opens the menu, and the mouse wheel turns pages. Android has no zoom.
 void main() {
+  // Zoom is on everywhere but Android (the tests' default platform), so the zoom tests run as an iPhone.
+  final zoomPlatform = TargetPlatformVariant.only(TargetPlatform.iOS);
+
   setUpAll(() {
     final dir = Directory.systemTemp.createTempSync('zoom');
     Paths.useDirectory(dir);
@@ -144,10 +148,14 @@ void main() {
     await settle(tester);
     expect(model.page, 43);
     await finish(tester);
-  });
+  }, variant: zoomPlatform);
 
-  testWidgets('a swipe still turns the page when not zoomed', (tester) async {
+  testWidgets('a swipe still turns the page when not zoomed; on Android a pinch does nothing', (tester) async {
+    expect(zoomEnabled, isFalse);
     await start(tester, page: 1);
+    await pinch(tester, pageCentre(tester), 40, 120);
+    await settle(tester);
+    expect(model.page, 1);
     // Book order: dragging to the right shows the next page.
     await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
     await settle(tester);
@@ -172,7 +180,7 @@ void main() {
     expect(model.page, 2);
     expect(shownScale(tester), greaterThan(1));
     await finish(tester);
-  });
+  }, variant: zoomPlatform);
 
   testWidgets('a page opened from elsewhere starts at normal size', (tester) async {
     await start(tester);
@@ -184,5 +192,5 @@ void main() {
     await settle(tester);
     expect(shownScale(tester), 1);
     await finish(tester);
-  });
+  }, variant: zoomPlatform);
 }

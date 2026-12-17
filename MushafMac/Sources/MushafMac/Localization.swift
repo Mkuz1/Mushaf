@@ -337,7 +337,7 @@ private enum Strings {
         "Sync Between Devices…": ("Synchronisation entre appareils…", "المزامنة بين الأجهزة…"),
         "Manage": ("Gérer", "إدارة"),
         "Set Up": ("Configurer", "إعداد"),
-        "To sync another device, choose Sync between devices there (in Settings on a phone or tablet, in the File menu on a Mac), then I Have a Code, and enter these six words.": ("Pour synchroniser un autre appareil, choisissez-y Synchronisation entre appareils (dans les Réglages sur un téléphone ou une tablette, dans le menu Fichier sur un Mac), puis J'ai un code, et saisissez ces six mots.", "لمزامنة جهاز آخر، اختر فيه المزامنة بين الأجهزة (من الإعدادات على الهاتف أو الجهاز اللوحي، ومن قائمة ملف على الماك)، ثم لديّ رمز، وأدخل هذه الكلمات الست."),
+        "To sync another device, choose Sync between devices there (in Settings on a phone, tablet or Apple TV, in the File menu on a Mac), then I Have a Code, and enter these six words.": ("Pour synchroniser un autre appareil, choisissez-y Synchronisation entre appareils (dans les Réglages sur un téléphone, une tablette ou une Apple TV, dans le menu Fichier sur un Mac), puis J'ai un code, et saisissez ces six mots.", "لمزامنة جهاز آخر، اختر فيه المزامنة بين الأجهزة (من الإعدادات على الهاتف أو الجهاز اللوحي أو Apple TV، ومن قائمة ملف على الماك)، ثم لديّ رمز، وأدخل هذه الكلمات الست."),
         "Zoom In": ("Zoom avant", "تكبير"),
         "Zoom Out": ("Zoom arrière", "تصغير"),
         "Actual Size": ("Taille réelle", "الحجم الفعلي"),

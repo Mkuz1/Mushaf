@@ -1,5 +1,6 @@
 import 'dart:ui' show DisplayFeatureState, DisplayFeatureType, PointerDeviceKind;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -131,7 +132,7 @@ class _MushafReaderState extends State<MushafReader> {
                 final zoom = _shownZoom;
                 // Ctrl (or ⌘) with the wheel zooms, as in a browser; a zoomed page scrolls instead of turning.
                 final keys = HardwareKeyboard.instance;
-                if (keys.isControlPressed || keys.isMetaPressed) {
+                if (zoomEnabled && (keys.isControlPressed || keys.isMetaPressed)) {
                   zoom?.zoomBy(e.scrollDelta.dy < 0 ? 1.15 : 1 / 1.15, e.position);
                   return;
                 }
@@ -160,12 +161,14 @@ class _MushafReaderState extends State<MushafReader> {
                       // Keep the exact page within a spread when it is already showing.
                       if (!dual || _index(model.page, true) != i) model.goTo(p);
                     },
-                    itemBuilder: (context, i) => _PinchZoom(
-                      index: i,
-                      zooms: _zooms,
-                      onChanged: _zoomChanged,
-                      child: _spread(context, _pageAt(i, dual), dual),
-                    ),
+                    itemBuilder: (context, i) => zoomEnabled
+                        ? _PinchZoom(
+                            index: i,
+                            zooms: _zooms,
+                            onChanged: _zoomChanged,
+                            child: _spread(context, _pageAt(i, dual), dual),
+                          )
+                        : _spread(context, _pageAt(i, dual), dual),
                   ),
                 ),
               ),
@@ -238,6 +241,9 @@ class _MushafReaderState extends State<MushafReader> {
 /// Only two fingers (or a trackpad pinch, or Ctrl/⌘ with the wheel) zoom, so a double tap still plays
 /// the verse. While zoomed, one finger moves around the page and swiping to the next page pauses until
 /// the page is pinched back to its normal size. Taps, long presses and right clicks reach the page as before.
+/// Pinch to zoom: on iPhone, iPad, Windows, macOS and the web, not on Android (Mohamad's choice, 2026-12-17).
+bool get zoomEnabled => defaultTargetPlatform != TargetPlatform.android;
+
 class _PinchZoom extends StatefulWidget {
   final int index;
   final Map<int, _PinchZoomState> zooms;
