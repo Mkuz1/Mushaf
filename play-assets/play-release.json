@@ -7,8 +7,8 @@
     "tvBanner": "tv/tv-banner-1280x720.png"
   },
   "releaseNotes": {
-    "en-US": "• Sync between your devices: bookmarks, notes, reading position and settings, with a private six-word code (encrypted on your device, off until you turn it on)\n• Each colour-coded passage now has a title saying what it is about",
-    "fr-FR": "• Synchronisation entre vos appareils : signets, notes, position de lecture et réglages, avec un code privé de six mots (chiffrée sur votre appareil, désactivée tant que vous ne l'activez pas)\n• Chaque passage en couleur a désormais un titre qui dit de quoi il parle",
-    "ar": "• المزامنة بين أجهزتك: العلامات والملاحظات وموضع القراءة والإعدادات برمز خاص من ست كلمات (مشفّرة على جهازك ومتوقفة حتى تفعّلها)\n• لكل مقطع ملوّن الآن عنوان يصف موضوعه"
+    "en-US": "• Fixed: the passage titles above the page now change when you turn the page",
+    "fr-FR": "• Corrigé : les titres des passages au-dessus de la page changent désormais quand vous tournez la page",
+    "ar": "• إصلاح: عناوين المقاطع فوق الصفحة تتغيّر الآن عند قلب الصفحة"
   }
 }
