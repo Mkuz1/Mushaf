@@ -28,6 +28,17 @@ Future<File> _loadPage(int page) {
   return f;
 }
 
+/// Tells the pages below it that the reader is zoomed in, so they decode their images at full resolution.
+class PageZoom extends InheritedWidget {
+  final bool zoomed;
+  const PageZoom({super.key, required this.zoomed, required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PageZoom>()?.zoomed ?? false;
+
+  @override
+  bool updateShouldNotify(PageZoom old) => zoomed != old.zoomed;
+}
+
 /// Night is forced; Classic follows the system appearance (the device's, not the app's always-dark menus).
 bool invertsInk(BuildContext context) =>
     model.theme == PageTheme.night ||
@@ -95,8 +106,12 @@ class _MushafPageState extends State<MushafPage> {
     // Decoded at the size it is shown (in steps, so small resizes reuse it) and drawn without mipmaps:
     // on Android's GPU renderer, mipmapped sampling of these palette PNGs (transparent paper, black ink)
     // averaged the page into a flat grey.
+    // Zoomed in, the page is decoded at its full size, as sharp as the source image allows.
+    final zoomed = PageZoom.of(context);
     Widget image(Color? tint, double width) => Image.file(file,
-        cacheWidth: ((width * pixelRatio / 128).ceil() * 128).clamp(128, Quran.pageWidth.toInt()),
+        cacheWidth: zoomed
+            ? Quran.pageWidth.toInt()
+            : ((width * pixelRatio / 128).ceil() * 128).clamp(128, Quran.pageWidth.toInt()),
         fit: BoxFit.fill,
         filterQuality: FilterQuality.low,
         gaplessPlayback: true,

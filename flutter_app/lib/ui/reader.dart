@@ -335,7 +335,7 @@ class _PinchZoomState extends State<_PinchZoom> {
           transform: Matrix4.identity()
             ..translateByDouble(_offset.dx, _offset.dy, 0, 1)
             ..scaleByDouble(_scale, _scale, 1, 1),
-          child: widget.child,
+          child: PageZoom(zoomed: zoomed, child: widget.child),
         ),
       ),
     );
