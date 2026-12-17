@@ -63,6 +63,18 @@ def main():
         print(f"{platform} {v} build {b['attributes']['version']}: {b['attributes'].get('processingState')}, "
               f"expired={b['attributes'].get('expired')}, internal={d.get('internalBuildState')}, "
               f"encryption answered={b['attributes'].get('usesNonExemptEncryption')}")
+        if not d:
+            # No TestFlight record came with the build: ask for it directly, to see why.
+            for path in (f"/v1/builds/{b['id']}/buildBetaDetail", f"/v1/builds/{b['id']}/app",
+                         f"/v1/builds/{b['id']}/appStoreVersion"):
+                try:
+                    r = api.get(path).get('data') or {}
+                    a = r.get('attributes', {})
+                    print(f"   {path.rsplit('/', 1)[1]}: {r.get('type')} "
+                          f"{ {k: a.get(k) for k in ('internalBuildState', 'externalBuildState', 'bundleId', 'versionString', 'appStoreState', 'platform')} }")
+                except ApiError as e:
+                    print(f"   {path.rsplit('/', 1)[1]}: {e}")
+            print(f"   attributes: { {k: b['attributes'].get(k) for k in ('uploadedDate', 'minOsVersion', 'buildAudienceType', 'computedMinMacOsVersion')} }")
         try:
             api.post(f"/v1/betaGroups/{group['id']}/relationships/builds",
                      {'data': [{'type': 'builds', 'id': b['id']}]})
