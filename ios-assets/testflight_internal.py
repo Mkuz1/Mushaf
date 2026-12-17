@@ -48,16 +48,33 @@ def main():
             print(f'{who}: {msg}')
     print(f'{added} tester(s) added.')
 
-    # The latest builds: in the group, and their internal-testing state.
-    builds = api.get('/v1/builds', **{'filter[app]': app['id'], 'sort': '-uploadedDate', 'limit': 3,
-                                       'include': 'buildBetaDetail'})
-    details = {d['id']: d['attributes'] for d in builds.get('included', []) if d['type'] == 'buildBetaDetails'}
-    for b in builds['data']:
-        d = details.get(b['relationships']['buildBetaDetail']['data']['id'], {})
-        print(f"Build {b['attributes']['version']}: {b['attributes'].get('processingState')}, "
+    # The newest build of each platform, so a Mac or Apple TV upload doesn't hide the iPhone one.
+    for platform in ('IOS', 'MAC_OS', 'TV_OS', 'VISION_OS'):
+        found = api.get('/v1/builds', **{'filter[app]': app['id'], 'filter[preReleaseVersion.platform]': platform,
+                                          'sort': '-uploadedDate', 'limit': 1,
+                                          'include': 'buildBetaDetail,preReleaseVersion'})
+        if not found['data']:
+            print(f'{platform}: no build')
+            continue
+        b = found['data'][0]
+        inc = found.get('included', [])
+        d = next((x['attributes'] for x in inc if x['type'] == 'buildBetaDetails'), {})
+        v = next((x['attributes'].get('version') for x in inc if x['type'] == 'preReleaseVersions'), '?')
+        print(f"{platform} {v} build {b['attributes']['version']}: {b['attributes'].get('processingState')}, "
               f"expired={b['attributes'].get('expired')}, internal={d.get('internalBuildState')}, "
-              f"external={d.get('externalBuildState')}, "
               f"encryption answered={b['attributes'].get('usesNonExemptEncryption')}")
+        if not d:
+            # No TestFlight record came with the build: ask for it directly, to see why.
+            for path in (f"/v1/builds/{b['id']}/buildBetaDetail", f"/v1/builds/{b['id']}/app",
+                         f"/v1/builds/{b['id']}/appStoreVersion"):
+                try:
+                    r = api.get(path).get('data') or {}
+                    a = r.get('attributes', {})
+                    print(f"   {path.rsplit('/', 1)[1]}: {r.get('type')} "
+                          f"{ {k: a.get(k) for k in ('internalBuildState', 'externalBuildState', 'bundleId', 'versionString', 'appStoreState', 'platform')} }")
+                except ApiError as e:
+                    print(f"   {path.rsplit('/', 1)[1]}: {e}")
+            print(f"   attributes: { {k: b['attributes'].get(k) for k in ('uploadedDate', 'minOsVersion', 'buildAudienceType', 'computedMinMacOsVersion')} }")
         try:
             api.post(f"/v1/betaGroups/{group['id']}/relationships/builds",
                      {'data': [{'type': 'builds', 'id': b['id']}]})
