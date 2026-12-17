@@ -8,9 +8,8 @@ struct SyncedPosition: Equatable {
 }
 
 /// Connects sync to the app: what it holds, and how changes from other devices come in. Settings that follow the
-/// reader to every device: language, translation, tafsir, reciter, theme, study display and swipe. Screen-specific
-/// ones (two pages, brightness) and reminders stay on each device; subject colours, which this app doesn't have,
-/// pass through untouched.
+/// reader to every device: language, translation, tafsir, reciter, theme, study display, swipe and subject colours.
+/// Screen-specific ones (two pages, brightness) and reminders stay on each device.
 @MainActor
 final class AppSyncTarget: SyncTarget {
     unowned let model: AppModel
@@ -37,6 +36,7 @@ final class AppSyncTarget: SyncTarget {
         s["set/theme"] = .string(model.theme.rawValue.lowercased())
         s["set/study"] = .string(model.studyDisplay.rawValue.lowercased())
         s["set/swipe"] = .bool(model.swipeEnabled)
+        s["set/subjects"] = .bool(model.showSubjects)
         return s
     }
 
@@ -90,6 +90,7 @@ final class AppSyncTarget: SyncTarget {
             model.studyDisplay = study
         }
         if let swipe = s["swipe"]?.boolValue { model.swipeEnabled = swipe }
+        if let subjects = s["subjects"]?.boolValue { model.showSubjects = subjects }
     }
 }
 

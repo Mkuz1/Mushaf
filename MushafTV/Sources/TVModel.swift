@@ -79,6 +79,10 @@ final class TVModel {
     var showTafsirInText: Bool = UserDefaults.standard.bool(forKey: "tvTextTafsir") {
         didSet { UserDefaults.standard.set(showTafsirInText, forKey: "tvTextTafsir") }
     }
+    /// Colours each subject or story on the page, with its title above the pages (Subjects.swift, the Mac's).
+    var showSubjects: Bool = UserDefaults.standard.bool(forKey: "subjects") {
+        didSet { UserDefaults.standard.set(showSubjects, forKey: "subjects") }
+    }
     private(set) var bookmarks: Set<Int> = Set(UserDefaults.standard.array(forKey: "tvBookmarks") as? [Int] ?? []) {
         didSet { UserDefaults.standard.set(Array(bookmarks).sorted(), forKey: "tvBookmarks") }
     }

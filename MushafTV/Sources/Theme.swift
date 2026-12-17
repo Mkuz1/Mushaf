@@ -209,6 +209,7 @@ private enum TVStrings {
         "Classic": ("Classique", "كلاسيكي"),
         "Night": ("Nuit", "ليلي"),
         "Two pages side by side": ("Deux pages côte à côte", "صفحتان متقابلتان"),
+        "Colour each subject": ("Colorer chaque thème", "تلوين كل موضوع"),
         "How to use the remote": ("Utiliser la télécommande", "طريقة استخدام جهاز التحكم"),
         "Opening page": ("Page d'ouverture", "الصفحة الافتتاحية"),
         "Using the Siri Remote": ("Utiliser la télécommande Siri", "استخدام جهاز التحكم Siri"),

@@ -120,7 +120,7 @@ func utf16Less(_ a: String, _ b: String) -> Bool { a.utf16.lexicographicallyPrec
 /// One synced thing (a bookmark, a note, a setting, the reading position) as it travels between devices.
 ///
 /// Keys: `bm/<page>` {title?, created}, `note/<sura:ayah>` {text}, `pos` {page, ayah?, listening}, `set/<name>` value.
-/// Devices keep keys they don't know (this app has no subject colours, for one), so newer apps can add more.
+/// Devices keep keys they don't know (the Apple TV app has no swipe setting, for one), so newer apps can add more.
 struct SyncItem: Equatable, Sendable {
     /// When it last changed, in milliseconds since 1970: the newer change wins.
     var t: Int64

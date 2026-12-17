@@ -195,6 +195,8 @@ struct TopBar: View {
             IconButton(icon: model.mode == .mushaf ? "text.book.closed" : "book",
                        label: model.mode == .mushaf ? t("Translation & Tafsir") : t("Mushaf"),
                        selected: model.mode == .text) { model.toggleTextMode() }
+            IconButton(icon: model.showSubjects ? "paintpalette.fill" : "paintpalette", label: t("Subjects"),
+                       selected: model.showSubjects) { model.showSubjects.toggle() }
             IconButton(icon: model.isBookmarked ? "bookmark.fill" : "bookmark", label: t("Bookmark"),
                        selected: model.isBookmarked) { model.toggleBookmark() }
             IconButton(icon: "book.pages", label: t("Two pages"), selected: model.dualPage) { model.dualPage.toggle() }

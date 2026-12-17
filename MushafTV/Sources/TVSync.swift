@@ -8,7 +8,7 @@ struct SyncedPosition: Equatable {
 
 /// Sync on Apple TV and Apple Vision Pro, in the format the other apps use (SyncCore.swift, shared with the Mac).
 /// Synced here: bookmarks, the reading position (offered), language, translation, tafsir, reciter, page style and
-/// text display. Notes, swipe and subject colours, which these apps don't have, pass through untouched.
+/// text display, subject colours. Notes and swipe, which these apps don't have, pass through untouched.
 @MainActor
 final class TVSyncTarget: SyncTarget {
     unowned let model: TVModel
@@ -27,6 +27,7 @@ final class TVSyncTarget: SyncTarget {
         s["set/reciter"] = .string(model.audio.reciter)
         s["set/theme"] = .string(model.style.rawValue.lowercased())
         s["set/study"] = .string(model.display.rawValue.lowercased())
+        s["set/subjects"] = .bool(model.showSubjects)
         return s
     }
 
@@ -59,6 +60,7 @@ final class TVSyncTarget: SyncTarget {
         if let s = settings["study"]?.stringValue, let d = TextDisplay.allCases.first(where: { $0.rawValue.lowercased() == s }) {
             model.display = d
         }
+        if let on = settings["subjects"]?.boolValue { model.showSubjects = on }
     }
 }
 

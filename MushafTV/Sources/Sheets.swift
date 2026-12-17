@@ -82,6 +82,7 @@ struct SettingsSheet: View {
                         ForEach(PageStyle.allCases) { Text(t($0.rawValue)).tag($0) }
                     }
                     Toggle(t("Two pages side by side"), isOn: $model.dualPage)
+                    Toggle(t("Colour each subject"), isOn: $model.showSubjects)
                 }
                 Section {
                     Picker(t("Translation"), selection: $model.translationID) {

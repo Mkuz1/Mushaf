@@ -95,6 +95,10 @@ final class AppModel {
     var swipeEnabled: Bool = UserDefaults.standard.object(forKey: "swipe") as? Bool ?? true {
         didSet { UserDefaults.standard.set(swipeEnabled, forKey: "swipe") }
     }
+    /// Colours each subject or story on the page, with its title above the pages (see Subjects.swift).
+    var showSubjects: Bool = UserDefaults.standard.bool(forKey: "subjects") {
+        didSet { UserDefaults.standard.set(showSubjects, forKey: "subjects") }
+    }
     var studyDisplay: StudyDisplay = StudyDisplay(rawValue: UserDefaults.standard.string(forKey: "study") ?? "") ?? .both {
         didSet { UserDefaults.standard.set(studyDisplay.rawValue, forKey: "study") }
     }
