@@ -40,22 +40,7 @@ struct MushafReader: View {
     var body: some View {
         let pages = model.visiblePages
         // The spread sits in an overlay so that, zoomed in, its larger size never reaches the window's layout.
-        Color.clear.overlay {
-        HStack(spacing: model.theme == .coloured ? 6 : 0) {
-            // visiblePages is [right, left]; lay out left-to-right on screen.
-            ForEach(pages.reversed(), id: \.self) { p in
-                PageView(page: p, outerEdgeIsRight: !(pages.count == 2 && p == pages.last))
-                if model.dualPage, model.theme != .coloured, p == pages.last, pages.count == 2 {
-                    Rectangle().fill(.black.opacity(0.12)).frame(width: 1).padding(.vertical, 8)
-                }
-            }
-        }
-        .padding(16)
-        // Zoomed: the spread is laid out larger (so the ayah highlights stay sharp) and moved by the pan.
-        .frame(width: zoom.zoomed ? zoom.viewSize.width * zoom.scale : nil,
-               height: zoom.zoomed ? zoom.viewSize.height * zoom.scale : nil)
-        .offset(x: zoom.pan.width + dragOffset, y: zoom.pan.height)
-        }
+        Color.clear.overlay { spread(pages) }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { zoom.resize(to: $0) }
         .id(pages.first)
@@ -137,6 +122,24 @@ struct MushafReader: View {
         .onKeyPress(.escape) { model.selected = nil; return .handled }
         // The spread is laid out in book order; don't let an Arabic UI mirror it.
         .environment(\.layoutDirection, .leftToRight)
+    }
+
+    /// The pages side by side. Zoomed in, laid out larger (so the ayah highlights stay sharp) and moved by the pan.
+    private func spread(_ pages: [Int]) -> some View {
+        let size: CGSize? = zoom.zoomed ? CGSize(width: zoom.viewSize.width * zoom.scale,
+                                                 height: zoom.viewSize.height * zoom.scale) : nil
+        return HStack(spacing: model.theme == .coloured ? 6 : 0) {
+            // visiblePages is [right, left]; lay out left-to-right on screen.
+            ForEach(pages.reversed(), id: \.self) { p in
+                PageView(page: p, outerEdgeIsRight: !(pages.count == 2 && p == pages.last))
+                if model.dualPage, model.theme != .coloured, p == pages.last, pages.count == 2 {
+                    Rectangle().fill(.black.opacity(0.12)).frame(width: 1).padding(.vertical, 8)
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: size?.width, height: size?.height)
+        .offset(x: zoom.pan.width + dragOffset, y: zoom.pan.height)
     }
 
     private var background: Color {
