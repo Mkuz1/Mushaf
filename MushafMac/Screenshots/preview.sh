@@ -1,8 +1,7 @@
 #!/bin/zsh
 # Review shots of features before release (not App Store screenshots): the reader zoomed in, and the sync sheet,
 # in English and Arabic, into ../../build/preview/. Uses the real app (build/Mushaf.app, from make-app.sh).
-# Zooming is done through the Navigate menu with System Events; where UI scripting isn't allowed, those shots
-# are missing and the rest still come out.
+# Zoom comes from mushaf://zoom/<scale>; sheets are separate windows, so the sync shots take the whole screen.
 set -uo pipefail
 cd "$(dirname "$0")"
 APP=../build/Mushaf.app
@@ -18,11 +17,7 @@ grab() {
   local id; id=$("$TMPDIR/window-id") || { screencapture -x "$OUT/debug-$1.png"; return; }
   screencapture -x -o -l"$id" "$OUT/$1.png" && echo "$1.png"
 }
-menu() {  # menu <menu> <item>
-  osascript -e "tell application \"System Events\" to tell process \"Mushaf\" to click menu item \"$2\" of menu \"$1\" of menu bar 1" \
-    || echo "could not use the $1 menu"
-  sleep 3
-}
+screen() { screencapture -x "$OUT/$1.png" && echo "$1.png"; }
 
 for lang in en ar; do
   quit
@@ -36,14 +31,15 @@ for lang in en ar; do
   defaults write $ID lastUpdateCheck -float "$(date +%s)"
   launch
   link "mushaf://surah/18"; grab "$lang-1-reader"
-  if [ $lang = en ]; then nav=Navigate; zin="Zoom In"; else nav="التنقل"; zin="تكبير"; fi
-  menu "$nav" "$zin"; grab "$lang-2-zoom-1.5x"
-  menu "$nav" "$zin"; grab "$lang-3-zoom-2.25x"
-  link "mushaf://sync"; grab "$lang-4-sync-off"
-  if [ $lang = en ]; then start="Start Sync"; else start="ابدأ المزامنة"; fi
-  osascript -e "tell application \"System Events\" to tell process \"Mushaf\" to click button \"$start\" of sheet 1 of window 1" \
-    || echo "could not press $start"
-  sleep 8; grab "$lang-5-sync-on"
+  link "mushaf://zoom/1.6"; grab "$lang-2-zoom-1.6x"
+  link "mushaf://zoom/2.5"; grab "$lang-3-zoom-2.5x"
+  link "mushaf://zoom/1"
+  link "mushaf://sync"; screen "$lang-4-sync-off"
+  quit
+  # Sync on (with a made-up code; the status line shows whatever the server answers from this branch).
+  defaults write $ID syncCode "acid acorn acre acts afar affix"
+  launch
+  link "mushaf://sync"; screen "$lang-5-sync-on"
 done
 quit
 ls -la "$OUT"

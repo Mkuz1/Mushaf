@@ -392,7 +392,8 @@ final class AppModel {
 
     // MARK: Deep links
 
-    /// mushaf://page/128, mushaf://ayah/2/255 (also mushaf://2:255), mushaf://surah/18 and mushaf://sync (sync settings).
+    /// mushaf://page/128, mushaf://ayah/2/255 (also mushaf://2:255), mushaf://surah/18, mushaf://sync (sync settings)
+    /// and mushaf://zoom/2 (the reader zoomed in, 1–4×).
     func handle(_ url: URL) {
         guard url.scheme == "mushaf" else { return }
         // A link opens the Mushaf where it points, past the opening page.
@@ -408,6 +409,7 @@ final class AppModel {
                 showText(parts.first == "tafsir" ? .tafsir : .translation, for: key)
             }
         case "sync": showSync = true
+        case "zoom": if let z = parts.dropFirst().first.flatMap(Double.init) { mode = .mushaf; zoom.zoom(to: z) }
         case "page": if let p = parts.dropFirst().first.flatMap(Int.init) { go(to: p) }
         case "surah": if let n = parts.dropFirst().first.flatMap(Int.init), (1...114).contains(n) { go(to: startPage(sura: n)) }
         case "ayah":
