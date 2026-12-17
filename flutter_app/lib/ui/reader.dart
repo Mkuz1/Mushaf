@@ -9,6 +9,7 @@ import '../app_model.dart';
 import '../core/quran.dart';
 import 'common.dart';
 import 'page_widget.dart';
+import 'sync_settings.dart';
 
 /// A vertical hinge or fold, in global coordinates, that a two-page spread should straddle.
 Rect? verticalFold(MediaQueryData mq) {
@@ -172,6 +173,17 @@ class _MushafReaderState extends State<MushafReader> {
             if (model.showSubjects) const Positioned(top: 6, left: 8, right: 8, child: SubjectKey()),
             // The original's brightness control: dims the page without touching the app chrome.
             IgnorePointer(child: Container(color: Colors.black.withValues(alpha: (1 - model.brightness) * 0.75))),
+            // Another device is further on (sync): offered above the dock, never forced.
+            if (model.offeredPosition != null)
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: widget.bottomInset + 12,
+                child: Center(
+                  child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460), child: const SyncedPositionOffer()),
+                ),
+              ),
           ]),
         );
       });

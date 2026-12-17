@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
 import '../app_model.dart';
 import '../audio/reciters.dart';
 import '../core/l10n.dart';
@@ -103,9 +106,15 @@ class AppSyncTarget implements SyncTarget {
   }
 }
 
+/// Lets tests talk to a stand-in server.
+@visibleForTesting
+http.Client? syncClientForTests;
+@visibleForTesting
+Uri? syncServerForTests;
+
 /// Sync wired into the app: changes here schedule a round; the reading position from elsewhere is offered.
 SyncService createAppSync(AppModel model) {
-  final sync = SyncService(model.prefs, AppSyncTarget(model));
+  final sync = SyncService(model.prefs, AppSyncTarget(model), client: syncClientForTests, server: syncServerForTests);
   void changed() => sync.localChanged();
   model.addListener(changed);
   model.library.addListener(changed);

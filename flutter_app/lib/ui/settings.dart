@@ -13,6 +13,7 @@ import '../core/l10n.dart';
 import '../core/storage.dart';
 import '../data/page_store.dart';
 import 'common.dart';
+import 'sync_settings.dart';
 
 /// Offered once after the opening page, and from Settings: install all pages from GitHub for offline
 /// reading, or keep reading online.
@@ -224,6 +225,7 @@ class _Settings extends StatelessWidget {
                 title: Text(tr('Import Notes & Bookmarks…')),
                 onTap: () => _import(context),
               ),
+              const SyncTile(),
               if (!appStoreBuild) ...[
                 section(tr('Download Mushaf')),
                 for (final (icon, label, url) in [
