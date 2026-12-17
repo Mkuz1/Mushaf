@@ -182,6 +182,10 @@ class SyncService extends ChangeNotifier {
       final got = await _client.get(url);
       SyncItems remote = {};
       String? etag;
+      // A web page instead of sync data: the address answers, but the sync service isn't there.
+      if (got.statusCode == 200 && got.bodyBytes.isNotEmpty && got.bodyBytes.first == 0x3C) {
+        throw SyncException('Sync is not available yet');
+      }
       if (got.statusCode == 200) {
         etag = got.headers['etag'];
         try {

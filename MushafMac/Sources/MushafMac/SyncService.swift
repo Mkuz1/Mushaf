@@ -217,6 +217,8 @@ final class SyncService {
             let got = try await transport(URLRequest(url: url))
             var remote: SyncItems = [:]
             var etag: String?
+            // A web page instead of sync data: the address answers, but the sync service isn't there.
+            if got.status == 200, got.body.first == UInt8(ascii: "<") { throw SyncError("Sync is not available yet") }
             if got.status == 200 {
                 etag = got.etag
                 do { remote = try decodeSyncDoc(keys.open(got.body)) }

@@ -39,6 +39,8 @@ struct MushafReader: View {
 
     var body: some View {
         let pages = model.visiblePages
+        // The spread sits in an overlay so that, zoomed in, its larger size never reaches the window's layout.
+        Color.clear.overlay {
         HStack(spacing: model.theme == .coloured ? 6 : 0) {
             // visiblePages is [right, left]; lay out left-to-right on screen.
             ForEach(pages.reversed(), id: \.self) { p in
@@ -53,6 +55,7 @@ struct MushafReader: View {
         .frame(width: zoom.zoomed ? zoom.viewSize.width * zoom.scale : nil,
                height: zoom.zoomed ? zoom.viewSize.height * zoom.scale : nil)
         .offset(x: zoom.pan.width + dragOffset, y: zoom.pan.height)
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { zoom.resize(to: $0) }
         .id(pages.first)
