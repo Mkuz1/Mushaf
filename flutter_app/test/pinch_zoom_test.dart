@@ -12,7 +12,8 @@ import 'package:quran_reader_hd/core/storage.dart';
 import 'package:quran_reader_hd/data/meta.dart';
 import 'package:quran_reader_hd/main.dart';
 import 'package:quran_reader_hd/ui/page_widget.dart';
-import 'package:quran_reader_hd/ui/reader.dart' show zoomEnabled;
+import 'package:quran_reader_hd/data/subjects.dart';
+import 'package:quran_reader_hd/ui/reader.dart' show SubjectKey, zoomEnabled;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screenshot_surahs.dart';
@@ -193,4 +194,23 @@ void main() {
     expect(shownScale(tester), 1);
     await finish(tester);
   }, variant: zoomPlatform);
+  testWidgets('the passage titles follow the page when it is turned', (tester) async {
+    await start(tester, page: 50);
+    model.update(() => model.showSubjects = true);
+    await settle(tester);
+    List<String> shown() => tester
+        .widgetList<Text>(find.descendant(of: find.byType(SubjectKey), matching: find.byType(Text)))
+        .map((t) => t.data!)
+        .toList();
+    List<String> expected(int page) => [
+          for (final s in {for (final k in model.db!.ayahs(page)) subjectOf(k)}.nonNulls) SubjectKey.label(s),
+        ];
+    expect(shown(), expected(50));
+    await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+    await settle(tester);
+    expect(model.page, 51);
+    expect(expected(51), isNot(expected(50)));
+    expect(shown(), expected(51));
+    await finish(tester);
+  });
 }

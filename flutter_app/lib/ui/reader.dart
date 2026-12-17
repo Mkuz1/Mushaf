@@ -380,8 +380,11 @@ class SubjectKey extends StatelessWidget {
     return '${model.surahName(s.from.sura)} $ayahs';
   }
 
+  // A const widget isn't rebuilt with its parent: listen to the model so a page turn changes the titles.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ModelBuilder(builder: _build);
+
+  Widget _build(BuildContext context) {
     final db = model.db;
     if (db == null) return const SizedBox();
     final shown = <Subject>[];
