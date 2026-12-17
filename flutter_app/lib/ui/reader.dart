@@ -198,7 +198,8 @@ class SubjectKey extends StatelessWidget {
 
   static String label(Subject s) {
     final ayahs = s.from.ayah == s.to.ayah ? '${s.from.ayah}' : '${s.from.ayah}–${s.to.ayah}';
-    return '${model.surahName(s.from.sura)} $ayahs';
+    final title = s.title;
+    return title == null ? '${model.surahName(s.from.sura)} $ayahs' : '${model.surahName(s.from.sura)} $ayahs · $title';
   }
 
   @override
