@@ -30,6 +30,8 @@ struct ContentView: View {
                         case .text: TextModeView().appLayoutDirection()
                         }
                     }
+                    // Another device's reading position, just above the dock.
+                    .overlay(alignment: .bottom) { SyncedPositionOffer().appLayoutDirection().padding(.bottom, 12) }
                     // Floating Liquid Glass controls; the page background continues underneath them.
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         VStack(spacing: 10) {
@@ -71,6 +73,7 @@ struct ContentView: View {
         .onOpenURL { model.handle($0) }
         .sheet(isPresented: Binding(get: { model.showHelp }, set: { model.showHelp = $0 })) { HelpView().appLayoutDirection() }
         .sheet(isPresented: Binding(get: { model.showPagesChoice }, set: { model.showPagesChoice = $0 })) { PagesChoiceView() }
+        .sheet(isPresented: $model.showSync) { SyncSheet().appLayoutDirection() }
         .sheet(isPresented: Binding(get: { model.shareCardKey != nil }, set: { if !$0 { model.shareCardKey = nil } })) {
             if let key = model.shareCardKey { ShareCardSheet(key: key).appLayoutDirection() }
         }
@@ -235,6 +238,12 @@ private struct DisplayButton: View {
                         }
                     }
                     Toggle(tr("Two-page spread"), isOn: $model.dualPage)
+                    LabeledContent(tr("Sync between devices")) {
+                        HStack {
+                            Text(syncStatus(model.sync)).foregroundStyle(.secondary).lineLimit(1)
+                            Button(model.sync.enabled ? tr("Manage") : tr("Set Up")) { shown = false; model.showSync = true }
+                        }
+                    }
                     Section(tr("Reminders")) {
                         Toggle(tr("Surat Al-Kahf on Fridays"), isOn: Bindable(model.reminder).enabled)
                         DatePicker(tr("Time"), selection: Bindable(model.reminder).time, displayedComponents: .hourAndMinute)

@@ -15,6 +15,7 @@ import 'package:quran_reader_hd/data/meta.dart';
 import 'package:quran_reader_hd/data/page_words.dart';
 import 'package:quran_reader_hd/data/text_library.dart';
 import 'package:quran_reader_hd/main.dart';
+import 'package:quran_reader_hd/data/subject_titles.dart';
 import 'package:quran_reader_hd/ui/dedication.dart';
 import 'package:quran_reader_hd/ui/dock.dart';
 import 'package:quran_reader_hd/ui/home.dart';
@@ -785,20 +786,20 @@ void main() {
   testWidgets('subject colours: the palette button, by touch and with the TV remote', (tester) async {
     await pumpHome(tester, const Size(960, 540), meta: true);
     expect(model.showSubjects, isFalse);
-    // The remote reaches it in the title bar; OK turns the colours on, and the key names each section.
+    // The remote reaches it in the title bar; OK turns the colours on, and the key names each section by its title.
     await press(tester, LogicalKeyboardKey.arrowUp);
     await pressUntil(tester, LogicalKeyboardKey.arrowRight, tr('Subjects'));
     await press(tester, LogicalKeyboardKey.select);
     await tester.pump();
     expect(model.showSubjects, isTrue);
-    expect(find.text('Al-Faatiha 1–7'), findsOneWidget);
-    expect(find.text('Al-Baqara 1–7'), findsOneWidget);
+    expect(find.text(subjectTitles[0]!.$1), findsOneWidget);
+    expect(find.text(subjectTitles[1]!.$1), findsOneWidget);
     await shot(tester, 'tv-subjects');
     // A touch turns them off again, and the choice is kept.
     await tester.tap(find.byTooltip(tr('Subjects')));
     await tester.pump();
     expect(model.showSubjects, isFalse);
-    expect(find.text('Al-Faatiha 1–7'), findsNothing);
+    expect(find.text(subjectTitles[0]!.$1), findsNothing);
     expect(model.prefs.getBool('subjects'), isFalse);
     await finish(tester);
   });

@@ -17,6 +17,8 @@ import 'data/page_store.dart';
 import 'data/page_words.dart';
 import 'data/text_library.dart';
 import 'data/user_library.dart';
+import 'sync/app_sync.dart';
+import 'sync/sync_service.dart';
 import 'update/update_checker.dart';
 
 enum ReadingMode { mushaf('Mushaf'), text('Translation & Tafsir');
@@ -65,6 +67,36 @@ class AppModel extends ChangeNotifier {
       }
       _followed = c;
     });
+    sync = createAppSync(this);
+  }
+
+  // MARK: Sync between devices
+
+  /// Off until the reader turns it on in Settings.
+  late final SyncService sync;
+
+  /// A newer reading position from another device, offered in the reader until opened or dismissed.
+  SyncedPosition? offeredPosition;
+
+  void offerPosition(SyncedPosition p) {
+    if (p.page == _page) return;
+    offeredPosition = p;
+    notifyListeners();
+  }
+
+  /// Opens the offered position (at its ayah when known), or with [open] false just dismisses the offer.
+  void takeOfferedPosition({bool open = true}) {
+    final p = offeredPosition;
+    offeredPosition = null;
+    if (p != null && open) {
+      final ayah = p.ayah;
+      if (ayah != null) {
+        goToAyah(ayah, select: false);
+      } else {
+        goTo(p.page);
+      }
+    }
+    notifyListeners();
   }
 
   AyahKey? _followed;
@@ -226,6 +258,9 @@ class AppModel extends ChangeNotifier {
       audio.db = db;
       status = LoadStatus.ready;
       if (!_ready.isCompleted) _ready.complete();
+      // Sync (when turned on) starts once the book can be opened, so a position from elsewhere can be offered.
+      sync.start();
+      unawaited(sync.syncNow());
     } catch (e) {
       statusMessage = e.toString();
       status = LoadStatus.failed;

@@ -86,6 +86,7 @@ struct MainView: View {
             .frame(minWidth: kind == .help ? 1500 : 820, minHeight: kind == .help ? 1000 : 760)
             #endif
         }
+        .syncedPositionOffer(model)
         .confirmationDialog(model.selected.map { model.ayahTitle($0) } ?? "", isPresented: Binding(get: { model.ayahActions }, set: { model.ayahActions = $0 }),
                             titleVisibility: .visible) {
             if let key = model.selected {

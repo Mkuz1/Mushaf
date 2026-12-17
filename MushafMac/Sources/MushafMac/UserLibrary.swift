@@ -87,6 +87,22 @@ final class UserLibrary {
         save()
     }
 
+    // MARK: Sync (changes from other devices, saved once with saveSynced())
+
+    /// Sets the bookmark on `page` as another device has it, or removes it when `present` is false.
+    func syncBookmark(_ page: Int, present: Bool, title: String?, created: Date?) {
+        if !present { bookmarks.removeAll { $0.page == page } }
+        else if let i = bookmarks.firstIndex(where: { $0.page == page }) { bookmarks[i].title = title }
+        else { bookmarks.append(Bookmark(page: page, created: created ?? Date(), title: title)) }
+    }
+
+    /// Sets the note on `key` as another device has it, or removes it when `text` is nil.
+    func syncNote(_ key: AyahKey, text: String?, updated: Date) {
+        notes[key] = text.map { Note(text: $0, updated: updated) }
+    }
+
+    func saveSynced() { save() }
+
     // MARK: Persistence, export & import
 
     private var snapshot: Snapshot {

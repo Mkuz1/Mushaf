@@ -1,16 +1,25 @@
 # Deploys website/ to Cloudflare Pages (project "mushafapp", served at
-# www.mushafapp.com) whenever it changes on main, or on demand from the Actions tab.
+# www.mushafapp.com) whenever it changes on main, or on demand from the Actions tab,
+# together with the sync mailbox (sync-server/, served at www.mushafapp.com/api/sync/).
 #
 # Needs two repository secrets (Settings ▸ Secrets and variables ▸ Actions):
-#   CLOUDFLARE_API_TOKEN   — a token with the "Cloudflare Pages: Edit" permission
+#   CLOUDFLARE_API_TOKEN   — a token with the "Cloudflare Pages: Edit" permission, and
+#                            "D1: Edit" for the sync mailbox's database
 #   CLOUDFLARE_ACCOUNT_ID  — the account ID shown in the Cloudflare dashboard
+#
+# Without the D1 permission the site still deploys; only sync answers "not set up" until it is added.
 name: Website
 
 on:
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only check that the Cloudflare token can use D1 (for sync); deploy nothing
+        type: boolean
+        default: false
   push:
     branches: [main]
-    paths: ["website/**", ".github/workflows/website.yml"]
+    paths: ["website/**", "sync-server/**", ".github/workflows/website.yml"]
 
 permissions:
   contents: read
@@ -32,9 +41,68 @@ jobs:
             echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to deploy the site"
             exit 1
           fi
+      - name: Check the token's D1 permission (nothing deployed)
+        if: ${{ inputs.check_only }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # A token pasted with a new line or space after it works for wrangler but not in a curl header.
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')
+          cf() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/$1"; }
+          # Which token and account this is, without printing them (the logs are public): a few characters only.
+          v=$(cf user/tokens/verify)
+          [ "$(echo "$v" | jq -r .success)" = true ] && kind="user token" || { v=$(cf accounts/$ACCOUNT/tokens/verify); kind="account token (Manage account ▸ Account API Tokens)"; }
+          [ "$(echo "$v" | jq -r .success)" = true ] || { echo "Token not recognised by Cloudflare: $(cf user/tokens/verify | jq -c '[.errors[]?|{code,message}]') / $(echo "$v" | jq -c '[.errors[]?|{code,message}]')"; echo "Token length: ${#CLOUDFLARE_API_TOKEN} characters"; }
+          echo "Token: $kind, status $(echo "$v" | jq -r .result.status), id ending …$(echo "$v" | jq -r .result.id | tail -c 5)"
+          cf accounts | jq -r --arg a "$ACCOUNT" '.result[]? | "Account visible to the token: name starts [" + .name[0:3] + "…] (" + (.name|length|tostring) + " characters), the site account: " + (if .id == $a then "yes" else "no" end)' || true
+          echo "Pages projects in the site's account: $(cf accounts/$ACCOUNT/pages/projects | jq -c '[.result[]?.name]')"
+          r=$(cf accounts/$ACCOUNT/d1/database)
+          if [ "$(echo "$r" | jq -r .success)" = true ]; then
+            echo "D1 permission: OK ($(echo "$r" | jq '.result | length') databases visible)"
+          else
+            echo "::error::D1 permission missing: $(echo "$r" | jq -c '[.errors[]?.message]')"
+            exit 1
+          fi
+      - name: Connect the sync database
+        if: ${{ !inputs.check_only }}
+        # Finds (or creates) the D1 database "mushaf-sync" and binds it to the site as SYNC. Never stops the
+        # site from deploying: on any failure, sync stays off and a warning says why.
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          CLOUDFLARE_API_TOKEN=$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          base="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT"
+          id=$(api "$base/d1/database?name=mushaf-sync" | jq -r '.result[]? | select(.name=="mushaf-sync") | .uuid' | head -n1)
+          if [ -z "$id" ]; then
+            id=$(api -X POST "$base/d1/database" -d '{"name":"mushaf-sync"}' | jq -r '.result.uuid // empty')
+          fi
+          if [ -z "$id" ]; then
+            echo "::warning::Sync is not set up: the Cloudflare token cannot read or create D1 databases. Add the \"D1: Edit\" permission to CLOUDFLARE_API_TOKEN, then run this workflow again."
+            exit 1
+          fi
+          body=$(jq -n --arg id "$id" '{deployment_configs:{production:{d1_databases:{SYNC:{id:$id}}}}}')
+          ok=$(api -X PATCH "$base/pages/projects/mushafapp" -d "$body" | jq -r '.success')
+          if [ "$ok" != "true" ]; then
+            echo "::warning::Sync is not set up: could not bind the database to the mushafapp project."
+            exit 1
+          fi
+          echo "Sync database $id is bound to the site as SYNC."
+      - name: Gather the site and the sync mailbox
+        if: ${{ !inputs.check_only }}
+        run: |
+          mkdir deploy
+          cp -r website deploy/site
+          cp -r sync-server/functions deploy/functions
       - name: Deploy to Cloudflare Pages
+        if: ${{ !inputs.check_only }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy website --project-name=mushafapp --branch=main --commit-dirty=true
+          workingDirectory: deploy
+          command: pages deploy site --project-name=mushafapp --branch=main --commit-dirty=true

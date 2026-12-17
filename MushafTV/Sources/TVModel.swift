@@ -46,6 +46,12 @@ final class TVModel {
     let audio = AudioController()
     let text = TextLibrary()
     let words = PageWords()
+    /// Sync between devices (off until a code is set).
+    let sync = SyncService()
+    @ObservationIgnored private var syncTarget: TVSyncTarget?
+    @ObservationIgnored private var syncStarted = false
+    /// The reading position of another device, offered in the reader.
+    private(set) var offeredPosition: SyncedPosition?
 
     // MARK: Settings (kept between launches)
 
@@ -111,6 +117,9 @@ final class TVModel {
         if let scope = UserDefaults.standard.string(forKey: "tvScope").flatMap(AudioController.Scope.init(rawValue:)) {
             audio.scope = scope
         }
+        let target = TVSyncTarget(model: self)
+        syncTarget = target
+        sync.target = target
     }
 
     func bootstrap() async {
@@ -127,6 +136,7 @@ final class TVModel {
             quarterPages = meta?.quarterStarts.compactMap { db.page(of: $0) } ?? []
             status = .ready
             loadAround()
+            startSync()
         } catch {
             status = .failed
         }
@@ -201,6 +211,45 @@ final class TVModel {
     func toggleBookmark() {
         let marked = visiblePages.filter { bookmarks.contains($0) }
         if marked.isEmpty { bookmarks.insert(rightPage) } else { bookmarks.subtract(marked) }
+    }
+
+    /// Sets the bookmark on `page` as another device has it.
+    func syncBookmark(_ page: Int, present: Bool) {
+        if present { bookmarks.insert(page) } else { bookmarks.remove(page) }
+    }
+
+    // MARK: Sync
+
+    /// A round now, then whenever something synced changes.
+    private func startSync() {
+        guard !syncStarted else { return }
+        syncStarted = true
+        sync.start()
+        observeForSync()
+        Task { await sync.syncNow() }
+    }
+
+    private func observeForSync() {
+        guard let syncTarget else { return }
+        withObservationTracking { _ = syncTarget.snapshot() } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.sync.localChanged()
+                self?.observeForSync()
+            }
+        }
+    }
+
+    func offerPosition(_ p: SyncedPosition) {
+        guard !visiblePages.contains(p.page) else { return }
+        offeredPosition = p
+    }
+
+    /// Opens the offered position, or with `open` false just dismisses the offer.
+    func takeOfferedPosition(open: Bool = true) {
+        guard let p = offeredPosition else { return }
+        offeredPosition = nil
+        guard open else { return }
+        go(to: p.ayah.flatMap { db?.page(of: $0) } ?? p.page)
     }
 
     // MARK: Verses

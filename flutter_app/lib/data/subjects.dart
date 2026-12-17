@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../core/l10n.dart';
 import '../core/quran.dart';
+import 'subject_titles.dart';
 
 /// A passage on one subject or story: one of the Quran's 556 ruku' sections (the classical thematic
 /// divisions printed in many mushafs), coloured on the page when subjects are shown.
@@ -15,12 +17,27 @@ class Subject {
 
   bool contains(AyahKey k) => from.compareTo(k) <= 0 && k.compareTo(to) <= 0;
 
+  /// What the passage is about, in the interface language (data/subject-titles.json); null where no title is
+  /// written yet.
+  String? get title {
+    final t = showSubjectTitles && index < subjectTitles.length ? subjectTitles[index] : null;
+    if (t == null) return null;
+    return switch (Localizer.shared.language) {
+      AppLanguage.english => t.$1,
+      AppLanguage.arabic => t.$2,
+      AppLanguage.french => t.$3,
+    };
+  }
+
   @override
   bool operator ==(Object other) => other is Subject && other.index == index;
 
   @override
   int get hashCode => index;
 }
+
+/// Off only to capture the labels as they were, for before-and-after screenshots.
+bool showSubjectTitles = true;
 
 /// Soft colours that stay readable under black ink, distinct from one another and from the selection green.
 const subjectColors = [

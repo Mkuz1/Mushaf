@@ -92,6 +92,13 @@ struct SettingsSheet: View {
                     }
                 }
                 Section {
+                    NavigationLink {
+                        SyncSettingsView()
+                    } label: {
+                        LabeledContent(t("Sync between devices"), value: syncStatus(model.sync))
+                    }
+                }
+                Section {
                     Button(t(Device.isVision ? "Help" : "How to use the remote")) { showHelp() }
                     Button(t("Opening page")) {
                         model.showDedication = true

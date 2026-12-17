@@ -4,6 +4,11 @@ name: Mac screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Only capture review shots of new features (zoom, sync) as an artifact; push nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,13 +29,18 @@ jobs:
       - name: Screen
         run: system_profiler SPDisplaysDataType | grep -iE "resolution|retina" || true
       - name: Capture
+        if: ${{ !inputs.preview }}
         run: MushafMac/Screenshots/capture.sh
+      - name: Capture review shots
+        if: ${{ inputs.preview }}
+        run: MushafMac/Screenshots/preview.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mac-screenshots
-          path: ios-assets/appstore-assets/mac/
+          name: ${{ inputs.preview && 'mac-preview' || 'mac-screenshots' }}
+          path: ${{ inputs.preview && 'build/preview/' || 'ios-assets/appstore-assets/mac/' }}
       - name: Push to the mac-screenshots branch
+        if: ${{ !inputs.preview }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
