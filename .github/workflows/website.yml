@@ -51,6 +51,7 @@ jobs:
           # Which token and account this is, without printing them (the logs are public): a few characters only.
           v=$(cf user/tokens/verify)
           [ "$(echo "$v" | jq -r .success)" = true ] && kind="user token" || { v=$(cf accounts/$ACCOUNT/tokens/verify); kind="account token (Manage account ▸ Account API Tokens)"; }
+          [ "$(echo "$v" | jq -r .success)" = true ] || { echo "Token not recognised by Cloudflare: $(cf user/tokens/verify | jq -c '[.errors[]?|{code,message}]') / $(echo "$v" | jq -c '[.errors[]?|{code,message}]')"; echo "Token length: ${#CLOUDFLARE_API_TOKEN} characters"; }
           echo "Token: $kind, status $(echo "$v" | jq -r .result.status), id ending …$(echo "$v" | jq -r .result.id | tail -c 5)"
           cf accounts | jq -r --arg a "$ACCOUNT" '.result[]? | "Account visible to the token: name starts [" + .name[0:3] + "…] (" + (.name|length|tostring) + " characters), the site account: " + (if .id == $a then "yes" else "no" end)' || true
           echo "Pages projects in the site's account: $(cf accounts/$ACCOUNT/pages/projects | jq -c '[.result[]?.name]')"
