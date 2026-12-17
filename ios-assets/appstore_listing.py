@@ -311,6 +311,14 @@ def attach_build(api, app, ver, cfg):
                                            'filter[preReleaseVersion.version]': cfg['version'],
                                            'filter[preReleaseVersion.platform]': PLATFORM, 'limit': 5})['data']
     if not builds:
+        recent = api.get('/v1/builds', **{'filter[app]': app['id'], 'filter[preReleaseVersion.platform]': PLATFORM,
+                                           'sort': '-uploadedDate', 'include': 'preReleaseVersion', 'limit': 5})
+        versions = {i['id']: i['attributes'].get('version') for i in recent.get('included', [])}
+        for r in recent['data']:
+            pre = (r.get('relationships', {}).get('preReleaseVersion', {}).get('data') or {}).get('id')
+            a = r['attributes']
+            print(f"   recent: {versions.get(pre)} ({a['version']}) {a.get('processingState')} "
+                  f"uploaded {a.get('uploadedDate', '')[:16]} expired={a.get('expired')}")
         raise RuntimeError("the build isn't in App Store Connect yet (still processing?)")
     b = builds[0]
     number = b['attributes']['version']
