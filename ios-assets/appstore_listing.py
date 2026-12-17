@@ -306,7 +306,9 @@ def attach_build(api, app, ver, cfg):
                                            'filter[preReleaseVersion.platform]': PLATFORM, 'sort': '-uploadedDate',
                                            'limit': 5})['data']
     else:
+        # The build number alone can match an older version's build with the same number: ask for this version's.
         builds = api.get('/v1/builds', **{'filter[app]': app['id'], 'filter[version]': cfg['build'],
+                                           'filter[preReleaseVersion.version]': cfg['version'],
                                            'filter[preReleaseVersion.platform]': PLATFORM, 'limit': 5})['data']
     if not builds:
         raise RuntimeError("the build isn't in App Store Connect yet (still processing?)")
