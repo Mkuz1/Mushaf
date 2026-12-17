@@ -1,16 +1,20 @@
 # Deploys website/ to Cloudflare Pages (project "mushafapp", served at
-# www.mushafapp.com) whenever it changes on main, or on demand from the Actions tab.
+# www.mushafapp.com) whenever it changes on main, or on demand from the Actions tab,
+# together with the sync mailbox (sync-server/, served at www.mushafapp.com/api/sync/).
 #
 # Needs two repository secrets (Settings ▸ Secrets and variables ▸ Actions):
-#   CLOUDFLARE_API_TOKEN   — a token with the "Cloudflare Pages: Edit" permission
+#   CLOUDFLARE_API_TOKEN   — a token with the "Cloudflare Pages: Edit" permission, and
+#                            "D1: Edit" for the sync mailbox's database
 #   CLOUDFLARE_ACCOUNT_ID  — the account ID shown in the Cloudflare dashboard
+#
+# Without the D1 permission the site still deploys; only sync answers "not set up" until it is added.
 name: Website
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["website/**", ".github/workflows/website.yml"]
+    paths: ["website/**", "sync-server/**", ".github/workflows/website.yml"]
 
 permissions:
   contents: read
@@ -32,9 +36,41 @@ jobs:
             echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to deploy the site"
             exit 1
           fi
+      - name: Connect the sync database
+        # Finds (or creates) the D1 database "mushaf-sync" and binds it to the site as SYNC. Never stops the
+        # site from deploying: on any failure, sync stays off and a warning says why.
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          api() { curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          base="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT"
+          id=$(api "$base/d1/database?name=mushaf-sync" | jq -r '.result[]? | select(.name=="mushaf-sync") | .uuid' | head -n1)
+          if [ -z "$id" ]; then
+            id=$(api -X POST "$base/d1/database" -d '{"name":"mushaf-sync"}' | jq -r '.result.uuid // empty')
+          fi
+          if [ -z "$id" ]; then
+            echo "::warning::Sync is not set up: the Cloudflare token cannot read or create D1 databases. Add the \"D1: Edit\" permission to CLOUDFLARE_API_TOKEN, then run this workflow again."
+            exit 1
+          fi
+          body=$(jq -n --arg id "$id" '{deployment_configs:{production:{d1_databases:{SYNC:{id:$id}}}}}')
+          ok=$(api -X PATCH "$base/pages/projects/mushafapp" -d "$body" | jq -r '.success')
+          if [ "$ok" != "true" ]; then
+            echo "::warning::Sync is not set up: could not bind the database to the mushafapp project."
+            exit 1
+          fi
+          echo "Sync database $id is bound to the site as SYNC."
+      - name: Gather the site and the sync mailbox
+        run: |
+          mkdir deploy
+          cp -r website deploy/site
+          cp -r sync-server/functions deploy/functions
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy website --project-name=mushafapp --branch=main --commit-dirty=true
+          workingDirectory: deploy
+          command: pages deploy site --project-name=mushafapp --branch=main --commit-dirty=true

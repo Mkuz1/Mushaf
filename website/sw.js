@@ -21,6 +21,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return; // fonts etc. — leave to the browser
+  if (url.pathname.startsWith('/api/')) return; // sync and other live answers: never cached
 
   // Page scans + ayah data: cache-first (immutable content).
   if (url.pathname.includes('/pages/') || url.pathname.includes('/data/')) {

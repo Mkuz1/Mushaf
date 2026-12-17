@@ -97,6 +97,31 @@ class UserLibrary extends ChangeNotifier {
     _save();
   }
 
+  // MARK: Sync (changes from other devices, saved once with [saveSynced])
+
+  /// Sets the bookmark on [page] as another device has it, or removes it when [present] is false.
+  void syncBookmark(int page, {required bool present, String? title, DateTime? created}) {
+    final existing = bookmarks.where((b) => b.page == page).firstOrNull;
+    if (!present) {
+      bookmarks.removeWhere((b) => b.page == page);
+    } else if (existing == null) {
+      bookmarks.add(Bookmark(page, title: title, created: created));
+    } else {
+      existing.title = title;
+    }
+  }
+
+  /// Sets the note on [key] as another device has it, or removes it when [text] is null.
+  void syncNote(AyahKey key, String? text, DateTime updated) {
+    if (text == null) {
+      notes.remove(key);
+    } else {
+      notes[key] = Note(text, updated);
+    }
+  }
+
+  void saveSynced() => _save();
+
   bool get isEmpty => bookmarks.isEmpty && notes.isEmpty;
 
   String exportJson() {
