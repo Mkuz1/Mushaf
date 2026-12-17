@@ -32,6 +32,10 @@ struct MushafReader: View {
     @State private var swipe = SwipeMonitor()
     /// Horizontal mouse drag in progress, for the page to follow the pointer before it turns.
     @State private var dragOffset: CGFloat = 0
+    /// Where a pinch or a drag on the zoomed page started.
+    @State private var pinchStart: CGFloat?
+    @State private var panStart: CGSize?
+    private var zoom: ReaderZoom { model.zoom }
 
     var body: some View {
         let pages = model.visiblePages
@@ -45,8 +49,12 @@ struct MushafReader: View {
             }
         }
         .padding(16)
-        .offset(x: dragOffset)
+        // Zoomed: the spread is laid out larger (so the ayah highlights stay sharp) and moved by the pan.
+        .frame(width: zoom.zoomed ? zoom.viewSize.width * zoom.scale : nil,
+               height: zoom.zoomed ? zoom.viewSize.height * zoom.scale : nil)
+        .offset(x: zoom.pan.width + dragOffset, y: zoom.pan.height)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { zoom.resize(to: $0) }
         .id(pages.first)
         .transition(.push(from: model.turningForward ? .leading : .trailing))
         .background(background)
@@ -57,25 +65,64 @@ struct MushafReader: View {
         .clipped()
         // Mouse swipe: click and drag across the page. Dragging rightwards pulls in the next page, as with
         // the trackpad (Arabic books turn right-to-left). Short drags stay clicks for selecting ayahs.
+        // Zoomed in, the same drag moves the page instead.
         .simultaneousGesture(
             DragGesture(minimumDistance: 24)
                 .onChanged { g in
+                    if zoom.zoomed {
+                        if panStart == nil { panStart = zoom.pan }
+                        zoom.move(to: CGSize(width: panStart!.width + g.translation.width,
+                                            height: panStart!.height + g.translation.height))
+                        return
+                    }
                     guard model.swipeEnabled, abs(g.translation.width) > abs(g.translation.height) else { return }
                     dragOffset = g.translation.width * 0.35
                 }
                 .onEnded { g in
+                    if panStart != nil { panStart = nil; return }
+                    if zoom.zoomed { return }
                     let w = g.translation.width
                     let turn = model.swipeEnabled && abs(w) > 90 && abs(w) > abs(g.translation.height) * 1.5
                     withAnimation(.spring(duration: 0.3)) { dragOffset = 0 }
                     if turn { model.turn(forward: w > 0) }
                 }
         )
+        // Trackpad pinch zooms the page around the fingers (up to 4×). Clicks keep their meaning: a double click
+        // still recites the ayah under the pointer.
+        .simultaneousGesture(
+            MagnifyGesture()
+                .onChanged { g in
+                    if pinchStart == nil { pinchStart = zoom.scale }
+                    zoom.zoom(to: pinchStart! * g.magnification, around: g.startLocation)
+                }
+                .onEnded { _ in
+                    pinchStart = nil
+                    zoom.settle()
+                }
+        )
+        .onContinuousHover { phase in
+            if case let .active(p) = phase { zoom.pointer = p } else { zoom.pointer = nil }
+        }
+        .onChange(of: pages.first) { _, _ in zoom.reset(animated: false) }
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
         .onAppear {
             focused = true
-            swipe.start { forward in
+            swipe.start(onScroll: { event in
+                // Over the page: ⌘ + scroll zooms; zoomed in, scrolling moves the page rather than turning it.
+                guard model.mode == .mushaf, zoom.pointer != nil else { return false }
+                let mouse: CGFloat = event.hasPreciseScrollingDeltas ? 1 : 10
+                if event.modifierFlags.contains(.command) {
+                    zoom.zoom(to: zoom.scale * exp(event.scrollingDeltaY * mouse * 0.01), around: zoom.pointer)
+                    if event.phase.contains(.ended) || !event.hasPreciseScrollingDeltas { zoom.settle() }
+                    return true
+                }
+                guard zoom.zoomed else { return false }
+                zoom.move(to: CGSize(width: zoom.pan.width + event.scrollingDeltaX * mouse,
+                                    height: zoom.pan.height + event.scrollingDeltaY * mouse))
+                return true
+            }) { forward in
                 guard model.swipeEnabled, model.mode == .mushaf else { return }
                 model.turn(forward: forward)
             }
@@ -356,10 +403,16 @@ final class SwipeMonitor {
     private var fired = false
     private var lastWheelTurn = Date.distantPast
 
-    func start(_ onSwipe: @escaping (_ forward: Bool) -> Void) {
+    /// `onScroll` sees each scroll first and returns true when it used it (zooming or moving a zoomed page).
+    func start(onScroll: @escaping (NSEvent) -> Bool = { _ in false }, _ onSwipe: @escaping (_ forward: Bool) -> Void) {
         guard monitor == nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
             guard let self else { return event }
+            if onScroll(event) {
+                accumulated = 0
+                fired = true   // a zoom gesture never turns the page when it ends
+                return nil
+            }
             // A mouse wheel that scrolls sideways (tilt wheel, or Shift + wheel): one page per notch burst.
             if !event.hasPreciseScrollingDeltas {
                 if abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY), event.scrollingDeltaX != 0,
@@ -386,5 +439,61 @@ final class SwipeMonitor {
     func stop() {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
+    }
+}
+
+/// Pinch to zoom in the reader: how far in (1–4×) and where the page has been moved to.
+@MainActor
+@Observable
+final class ReaderZoom {
+    static let maxScale: CGFloat = 4
+    private(set) var scale: CGFloat = 1
+    private(set) var pan: CGSize = .zero
+    /// The reading area's size, and the pointer's position in it while over it.
+    private(set) var viewSize: CGSize = .zero
+    @ObservationIgnored var pointer: CGPoint?
+
+    var zoomed: Bool { scale > 1.001 }
+
+    /// Zooms to `newScale`, keeping the point under `anchor` (the reading area's centre when nil) where it is.
+    func zoom(to newScale: CGFloat, around anchor: CGPoint? = nil) {
+        let z1 = min(max(newScale, 1), Self.maxScale)
+        let c = CGPoint(x: viewSize.width / 2, y: viewSize.height / 2)
+        let s = anchor ?? c
+        let k = z1 / scale
+        let p = CGSize(width: (s.x - c.x) - (s.x - c.x - pan.width) * k,
+                       height: (s.y - c.y) - (s.y - c.y - pan.height) * k)
+        scale = z1
+        pan = clamped(p)
+    }
+
+    func zoomIn() { withAnimation(.easeInOut(duration: 0.2)) { zoom(to: scale * 1.5) } }
+    func zoomOut() {
+        withAnimation(.easeInOut(duration: 0.2)) { zoom(to: scale / 1.5) }
+        settle()
+    }
+
+    /// After a gesture: barely zoomed counts as not zoomed.
+    func settle() {
+        if scale < 1.05 { reset(animated: true) }
+    }
+
+    func move(to p: CGSize) { pan = clamped(p) }
+
+    func reset(animated: Bool) {
+        guard scale != 1 || pan != .zero else { return }
+        if animated { withAnimation(.easeInOut(duration: 0.2)) { scale = 1; pan = .zero } }
+        else { scale = 1; pan = .zero }
+    }
+
+    func resize(to size: CGSize) {
+        viewSize = size
+        pan = clamped(pan)
+    }
+
+    /// The page's edges stay at or beyond the reading area's edges.
+    private func clamped(_ p: CGSize) -> CGSize {
+        let mx = viewSize.width * (scale - 1) / 2, my = viewSize.height * (scale - 1) / 2
+        return CGSize(width: min(max(p.width, -mx), mx), height: min(max(p.height, -my), my))
     }
 }

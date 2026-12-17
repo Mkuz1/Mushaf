@@ -50,6 +50,14 @@ final class AppModel {
     let words = PageWords()
     let updates = UpdateChecker()
     let reminder = FridayReminder()
+    /// Pinch to zoom in the reader.
+    let zoom = ReaderZoom()
+    /// Sync between devices (off until a code is set).
+    let sync = SyncService()
+    @ObservationIgnored private var syncTarget: AppSyncTarget?
+    var showSync = false
+    /// The reading position of another device, offered in the reader.
+    private(set) var offeredPosition: SyncedPosition?
 
     /// Always set through go(to:), which clamps (re-assigning inside didSet recurses under @Observable).
     var page: Int = 1 {
@@ -129,6 +137,45 @@ final class AppModel {
         page = library.lastPage
         library.onRemotePage = { [weak self] remote in self?.go(to: remote) }
         reminder.onOpen = { [weak self] in self?.openKahf() }
+        let target = AppSyncTarget(model: self)
+        syncTarget = target
+        sync.target = target
+    }
+
+    // MARK: Sync
+
+    /// Starts syncing once the pages' database is ready: a round now, then whenever something synced changes.
+    private func startSync() {
+        guard !syncStarted else { return }
+        syncStarted = true
+        sync.start()
+        observeForSync()
+        Task { await sync.syncNow() }
+    }
+
+    @ObservationIgnored private var syncStarted = false
+
+    private func observeForSync() {
+        guard let syncTarget else { return }
+        withObservationTracking { _ = syncTarget.snapshot() } onChange: { [weak self] in
+            Task { @MainActor in
+                self?.sync.localChanged()
+                self?.observeForSync()
+            }
+        }
+    }
+
+    func offerPosition(_ p: SyncedPosition) {
+        guard !visiblePages.contains(p.page) else { return }
+        withAnimation { offeredPosition = p }
+    }
+
+    /// Opens the offered position (at its ayah when known), or with `open` false just dismisses the offer.
+    func takeOfferedPosition(open: Bool = true) {
+        guard let p = offeredPosition else { return }
+        withAnimation { offeredPosition = nil }
+        guard open else { return }
+        if let ayah = p.ayah { go(to: ayah, select: false) } else { go(to: p.page) }
     }
 
     func bootstrap() async {
@@ -142,6 +189,7 @@ final class AppModel {
             self.db = db
             audio.db = db
             status = .ready
+            startSync()
             if pendingKahf {
                 pendingKahf = false
                 go(to: startPage(sura: 18))
@@ -344,7 +392,7 @@ final class AppModel {
 
     // MARK: Deep links
 
-    /// mushaf://page/128, mushaf://ayah/2/255 (also mushaf://2:255) and mushaf://surah/18.
+    /// mushaf://page/128, mushaf://ayah/2/255 (also mushaf://2:255), mushaf://surah/18 and mushaf://sync (sync settings).
     func handle(_ url: URL) {
         guard url.scheme == "mushaf" else { return }
         // A link opens the Mushaf where it points, past the opening page.
@@ -359,6 +407,7 @@ final class AppModel {
                 go(to: key)
                 showText(parts.first == "tafsir" ? .tafsir : .translation, for: key)
             }
+        case "sync": showSync = true
         case "page": if let p = parts.dropFirst().first.flatMap(Int.init) { go(to: p) }
         case "surah": if let n = parts.dropFirst().first.flatMap(Int.init), (1...114).contains(n) { go(to: startPage(sura: n)) }
         case "ayah":

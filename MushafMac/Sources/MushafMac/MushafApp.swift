@@ -46,6 +46,7 @@ struct AppCommands: Commands {
             Button(tr("Export Notes & Bookmarks as JSON…")) { model.library.exportWithPanel() }
             Button(tr("Email Notes & Bookmarks…")) { model.emailNotes() }
             Button(tr("Import Notes & Bookmarks…")) { model.library.importWithPanel() }
+            Button(tr("Sync Between Devices…")) { model.showSync = true }
             Divider()
             if model.pageStore.isInstalled {
                 Button(tr("Remove Downloaded Pages")) { model.pageStore.remove() }
@@ -82,6 +83,16 @@ struct AppCommands: Commands {
                 model.library.toggleBookmark(model.page, title: model.pageTitle(model.page))
             }
             .keyboardShortcut("b")
+            Button(tr("Zoom In")) { model.zoom.zoomIn() }
+                .keyboardShortcut("=", modifiers: [.command])
+                .disabled(model.mode != .mushaf || model.zoom.scale >= ReaderZoom.maxScale)
+            Button(tr("Zoom Out")) { model.zoom.zoomOut() }
+                .keyboardShortcut("-", modifiers: [.command])
+                .disabled(!model.zoom.zoomed)
+            Button(tr("Actual Size")) { model.zoom.reset(animated: true) }
+                .keyboardShortcut("0", modifiers: [.command])
+                .disabled(!model.zoom.zoomed)
+            Divider()
             Toggle(tr("Two-Page Spread"), isOn: Binding(get: { model.dualPage }, set: { model.dualPage = $0 }))
                 .keyboardShortcut("2", modifiers: [.command, .option])
             Toggle(tr("Swipe to Turn Pages"), isOn: Binding(get: { model.swipeEnabled }, set: { model.swipeEnabled = $0 }))
