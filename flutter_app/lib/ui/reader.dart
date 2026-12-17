@@ -197,9 +197,11 @@ class SubjectKey extends StatelessWidget {
   const SubjectKey({super.key});
 
   static String label(Subject s) {
-    final ayahs = s.from.ayah == s.to.ayah ? '${s.from.ayah}' : '${s.from.ayah}–${s.to.ayah}';
+    // The passage's title alone, in the interface language; without a title, the surah and verses as before.
     final title = s.title;
-    return title == null ? '${model.surahName(s.from.sura)} $ayahs' : '${model.surahName(s.from.sura)} $ayahs · $title';
+    if (title != null) return title;
+    final ayahs = s.from.ayah == s.to.ayah ? '${s.from.ayah}' : '${s.from.ayah}–${s.to.ayah}';
+    return '${model.surahName(s.from.sura)} $ayahs';
   }
 
   @override
