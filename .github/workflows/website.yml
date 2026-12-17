@@ -12,6 +12,11 @@ name: Website
 
 on:
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Only check that the Cloudflare token can use D1 (for sync); deploy nothing
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["website/**", "sync-server/**", ".github/workflows/website.yml"]
@@ -36,7 +41,21 @@ jobs:
             echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to deploy the site"
             exit 1
           fi
+      - name: Check the token's D1 permission (nothing deployed)
+        if: ${{ inputs.check_only }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          r=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/d1/database")
+          if [ "$(echo "$r" | jq -r .success)" = true ]; then
+            echo "D1 permission: OK ($(echo "$r" | jq '.result | length') databases visible)"
+          else
+            echo "::error::D1 permission missing: $(echo "$r" | jq -c '[.errors[]?.message]')"
+            exit 1
+          fi
       - name: Connect the sync database
+        if: ${{ !inputs.check_only }}
         # Finds (or creates) the D1 database "mushaf-sync" and binds it to the site as SYNC. Never stops the
         # site from deploying: on any failure, sync stays off and a warning says why.
         continue-on-error: true
@@ -63,11 +82,13 @@ jobs:
           fi
           echo "Sync database $id is bound to the site as SYNC."
       - name: Gather the site and the sync mailbox
+        if: ${{ !inputs.check_only }}
         run: |
           mkdir deploy
           cp -r website deploy/site
           cp -r sync-server/functions deploy/functions
       - name: Deploy to Cloudflare Pages
+        if: ${{ !inputs.check_only }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
