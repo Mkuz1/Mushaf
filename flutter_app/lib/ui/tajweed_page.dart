@@ -34,51 +34,80 @@ class TajweedLayer extends StatelessWidget {
         ),
       );
     }
-    return CustomPaint(painter: _TajweedPainter(data, lineBands(db, page), scale, paper, ink));
+    return CustomPaint(
+      painter: _TajweedPainter(
+        data,
+        lineBands(db, page),
+        inkWidths(db, page),
+        scale,
+        paper,
+        ink,
+      ),
+    );
   }
 }
 
 class _TajweedPainter extends CustomPainter {
   final TajweedPage data;
   final Map<int, ({Rect words, Rect band})> bands;
+  final Map<int, double> inks;
   final double scale;
   final Color paper, ink;
-  _TajweedPainter(this.data, this.bands, this.scale, this.paper, this.ink);
+  _TajweedPainter(this.data, this.bands, this.inks, this.scale, this.paper, this.ink);
 
   @override
   void paint(Canvas canvas, Size size) {
     final cover = Paint()..color = paper;
-    for (final e in bands.entries) {
-      final text = data.lines[e.key];
-      if (text == null) continue;
-      final words = e.value.words, band = e.value.band;
+    final family = ink.computeLuminance() > 0.5 ? data.darkFamily : data.family;
+    TextPainter painter(String text, double fontSize) => TextPainter(
+          text: TextSpan(text: text, style: TextStyle(fontFamily: family, fontSize: fontSize, color: ink)),
+          textDirection: TextDirection.rtl,
+        )..layout();
+    final byLine = <int, List<String>>{};
+    for (final w in data.words) {
+      (byLine[w.line] ??= []).add(w.code);
+    }
+    for (final MapEntry(key: line, value: codes) in byLine.entries) {
+      final printed = bands[line], inked = inks[line];
+      if (printed == null || inked == null) continue;
+      final band = printed.band, box = printed.words;
       canvas.drawRect(
           Rect.fromLTRB(band.left * scale, band.top * scale, band.right * scale, band.bottom * scale), cover);
-      // Sized so the line spans the printed line's width, and centred on it.
-      TextPainter painter(double fontSize) => TextPainter(
-            text: TextSpan(
-              text: text,
-              style: TextStyle(
-                fontFamily: ink.computeLuminance() > 0.5 ? data.darkFamily : data.family,
-                fontSize: fontSize,
-                color: ink,
-              ),
-            ),
-            textDirection: TextDirection.rtl,
-          )..layout();
-      final probe = painter(100);
-      final fontSize = 100 * words.width * scale / probe.width;
-      probe.dispose();
-      final line = painter(fontSize);
-      final centre = words.center * scale;
-      line.paint(canvas, centre - Offset(line.width / 2, line.height / 2));
-      line.dispose();
+      // The letters are as big as the printed ones (the words' ink spans what the printed words' ink spans), and
+      // the room left is shared between the words, so the line fills the printed line from edge to edge.
+      final probes = [for (final c in codes) painter(c, 100)];
+      final drawn = probes.fold(0.0, (sum, p) => sum + p.width);
+      for (final p in probes) {
+        p.dispose();
+      }
+      final fontSize = (100 * inked * scale / drawn).clamp(1.0, 100 * box.width * scale / drawn);
+      final words = [for (final c in codes) painter(c, fontSize)];
+      final used = words.fold(0.0, (sum, p) => sum + p.width);
+      final gap = words.length > 1 ? (box.width * scale - used) / (words.length - 1) : 0.0;
+      final middle = box.center.dy * scale;
+      // Right to left.
+      var x = words.length > 1 ? box.right * scale : box.center.dx * scale + used / 2;
+      for (final w in words) {
+        x -= w.width;
+        w.paint(canvas, Offset(x, middle - w.height / 2));
+        x -= gap;
+        w.dispose();
+      }
     }
   }
 
   @override
   bool shouldRepaint(_TajweedPainter old) =>
-      old.data != data || old.scale != scale || old.paper != paper || old.ink != ink;
+      old.data != data || old.inks != inks || old.scale != scale || old.paper != paper || old.ink != ink;
+}
+
+/// How wide each line's words are without the spaces between them, from the printed page's word boxes.
+Map<int, double> inkWidths(GlyphDB db, int page) {
+  final widths = <int, double>{};
+  for (final g in db.glyphs(page)) {
+    widths[g.line] = (widths[g.line] ?? 0) + g.rect.width;
+  }
+  return widths;
 }
 
 /// Each word line of a page: the box around its words, and a band reaching halfway to the lines around it.

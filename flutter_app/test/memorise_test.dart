@@ -170,24 +170,22 @@ void main() {
     await finish(tester);
   });
 
-  test("tajweed lines: each word on its printed line", () {
-    final lines = TajweedPages.parseLines({
+  test('tajweed words: each with its verse, place and printed line', () {
+    final words = TajweedPages.parseWords({
       'verses': [
         {
+          'verse_key': '18:5',
           'words': [
-            {'code_v2': 'a', 'line_number': 2},
-            {'code_v2': 'b', 'line_number': 2},
-            {'code_v2': 'c', 'line_number': 3},
-          ]
-        },
-        {
-          'words': [
-            {'code_v2': 'd', 'line_number': 3},
+            {'code_v2': 'a', 'line_number': 1, 'position': 1},
+            {'code_v2': 'b', 'line_number': 1, 'position': 2},
           ]
         },
       ]
     });
-    expect(lines, {2: 'ab', 3: 'cd'});
+    expect(words.map((w) => (w.key, w.position, w.line, w.code)), [
+      (const AyahKey(18, 5), 1, 1, 'a'),
+      (const AyahKey(18, 5), 2, 1, 'b'),
+    ]);
   });
 
   testWidgets('the tajweed button colours the printed page in place', (tester) async {
@@ -198,9 +196,10 @@ void main() {
       ..writeAsStringSync(jsonEncode({
         'verses': [
           {
+            'verse_key': '2:1',
             'words': [
-              {'code_v2': 'الٓمٓ', 'line_number': 3},
-              {'code_v2': 'ذَٰلِكَ', 'line_number': 4},
+              {'code_v2': 'الٓمٓ', 'line_number': 3, 'position': 1},
+              {'code_v2': '١', 'line_number': 3, 'position': 2},
             ]
           },
         ]
