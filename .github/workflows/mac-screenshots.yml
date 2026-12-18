@@ -39,6 +39,7 @@ jobs:
         with:
           name: ${{ inputs.preview && 'mac-preview' || 'mac-screenshots' }}
           path: ${{ inputs.preview && 'build/preview/' || 'ios-assets/appstore-assets/mac/' }}
+          retention-days: 3
       - name: Push to the mac-screenshots branch
         if: ${{ !inputs.preview }}
         run: |
