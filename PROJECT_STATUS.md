@@ -1,6 +1,6 @@
 # Mushaf (Mus'haf): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-17._
+_Source of truth for this app's claude.ai chat. As of 2026-12-18._
 
 صدقة جارية. Madinah Mus'haf reader (King Fahd, Hafs, 604 pages).
 
@@ -18,6 +18,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-17._
 
 ## Recent changes
 
+- 2026-12-18: The design is now called **MK Glass** (its old name was another company's design term) in all text, site, store copy and comments (Mohamad's choice). Code identifiers unchanged; no change to how the app looks or works.
 - 2026-12-18: **Website SEO** (mushafapp.com): title cut to 53 chars and description to 154 so Google shows them whole; canonical, og:url and sitemap use /reader and /iphone (the .html addresses redirect); sitemap gets lastmod.
 - 2026-12-17: **Planned: pinch to zoom, sync between devices, titles for the subject colours** (reviewers' requests). Previewed for Mohamad: zoom by pinch only (double-tap keeps playing the verse); sync with a private six-word code, no account, end-to-end encrypted, off by default; subject colours keep their colours and get a hand-written title per passage (Mohamad chose hand-written titles over the QSAC corpus tags, which are AI-made and English only). Titles: `data/subject-titles.json` (556 passages, EN/AR/FR; all 556 drafted after Mohamad approved the screenshots; to be reviewed by Mohamad or a scholar before release) → `tools/subject_titles.py` → `flutter_app/lib/data/subject_titles.dart`; the label (`SubjectKey`) shows the title alone in the interface language (no surah name or verses, Mohamad's choice), passages without a title keep today's label. Before-and-after screenshots on iPhone, Android, iPad and Windows (EN/AR/FR) from `test/subject_titles_shots_test.dart`, approved 2026-12-17. Nothing released.
 - 2026-12-17: **Pinch to zoom built in the Flutter app** (branch only, not released): `_PinchZoom` in `flutter_app/lib/ui/reader.dart` wraps each page or spread, 1× to 4×. Two fingers, a trackpad pinch, or Ctrl/⌘ with the mouse wheel zoom; double-tap still plays the verse. While zoomed one finger (or the wheel) moves around the page and swiping pauses; pinching back to normal size restores it; a page opened from elsewhere starts at normal size. Taps, long press and right click work on a zoomed page; while zoomed the page image is decoded at full size (`PageZoom` in `page_widget.dart`) so the text stays sharp. `test/pinch_zoom_test.dart` checks all of it; `ui_smoke_test` now expects the passage titles. Mac native app since (entry above).

@@ -110,7 +110,7 @@ struct DedicationView: View {
                 }
                 .padding(.horizontal, 60)
                 .padding(.vertical, 44)
-                // Liquid Glass card tinted emerald, with a fine double gold rule.
+                // MK Glass card tinted emerald, with a fine double gold rule.
                 .glassEffect(.regular.tint(Self.emerald.opacity(0.35)), in: RoundedRectangle(cornerRadius: 32))
                 .overlay(RoundedRectangle(cornerRadius: 32).strokeBorder(Self.gold.opacity(0.55), lineWidth: 1.2))
                 .overlay(RoundedRectangle(cornerRadius: 25).strokeBorder(Self.gold.opacity(0.25), lineWidth: 1).padding(7))
