@@ -8,7 +8,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-17._
 
 | | |
 |---|---|
-| Version | **1.11.0** (build 33) **live on the App Store** (iPhone/iPad, Mac, Apple TV, Vision Pro; checked 2026-12-18); Google Play and Microsoft Store in review. **1.11.1** (build 34; `flutter_app/pubspec.yaml`, `MushafMac/VERSION`) ready on the branch: the titles fix and colour coding on Mac/TV/Vision |
+| Version | **1.11.0** (build 33) **live on the App Store** (iPhone/iPad, Mac, Apple TV, Vision Pro; checked 2026-12-18); Microsoft Store **published**; Google Play still in review. **1.11.1** (build 34; `flutter_app/pubspec.yaml`, `MushafMac/VERSION`) ready on the branch: the titles fix and colour coding on Mac/TV/Vision |
 | Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), **Apple Vision Pro** (`MushafVision/`), web reader |
 | App Store | **Live on iPhone, iPad, Mac, Apple TV and Apple Vision Pro**: id6835142974 (iPhone/iPad approved 2026-12-02; native Mac 1.10.13 shown Ready for Sale in App Store Connect on 2026-12-03; visionOS 1.10.13 approved and Ready for Sale 2026-12-16). The DMG stays as a direct-download alternative |
 | Google Play | **Live**: `com.mushaf.myapp` |
@@ -18,7 +18,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-17._
 
 ## Recent changes
 
-- 2026-12-18: Microsoft Store state checked (`[store-check]` commit touching `store/winstore/CHECK`) for 1.11.0's certification.
+- 2026-12-18: Microsoft Store: 1.11.0 (submission 1152921505702744035) **Published** (`[store-check]` commit touching `store/winstore/CHECK`). Google Play: the public page still shows 1.10.13, so 1.11.0 is still in Google's review.
 - 2026-12-18: **1.11.0 approved and live on the App Store** on iPhone/iPad (build 33), Mac (3), Apple TV (11) and Vision Pro (7), per `store-status.yml`.
 - 2026-12-18: **Store status check** (`store-status.yml`, `ios-assets/appstore_status.py`): prints each Apple platform's newest versions and their review state, and the latest review submissions. Reads only. Google Play's API doesn't report review state: that is in the Play Console (Publishing overview).
 - 2026-12-17: **Version 1.11.1 (build 34) prepared**: App Store "What's New" (colour coding on Mac, Apple TV and Vision Pro; the titles fix) and Play notes (the titles fix), EN/FR/AR.
@@ -53,7 +53,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-17._
 
 - Run the **App Store listing** workflow (IOS, then MAC_OS) after merging the 2026-12-07 listing text fix so App Store Connect gets the new text (it is applied with the next version's metadata).
 - **Passage titles fix** (titles not changing on page turn) needs a new Flutter build: iPhone/iPad, Android, Windows. **Colour coding on Mac, Apple TV and Vision Pro**: built 2026-12-17, to check on the review screenshots; ships with the titles fix as **1.11.1** once 1.11.0 is through review (Mohamad's choice).
-- **1.11.0**: live on the App Store (4 platforms) since 2026-12-18; Google Play and Microsoft Store in review. After Microsoft certification, delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases.
+- **1.11.0**: live on the App Store (4 platforms) and the Microsoft Store since 2026-12-18; Google Play still in review. Delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases (certification is done). After Microsoft certification, delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases.
 - **Zoom, sync and passage titles** (1.11.0): titles shipped as drafted, still to be reviewed (Mohamad or a scholar); check the App Store and Play privacy answers for sync (end-to-end encrypted, optional) before release.
 - Keys (Mohamad, in App Store Connect): create an **App Manager** API key and put it in `APPSTORE_KEY` / `APPSTORE_KEY_ID`; move the current Admin key to `APPSTORE_ADMIN_KEY` / `APPSTORE_ADMIN_KEY_ID` (only team-invite.yml uses it).
 
