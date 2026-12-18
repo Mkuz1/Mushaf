@@ -15,6 +15,7 @@ import 'data/glyph_db.dart';
 import 'data/meta.dart';
 import 'data/page_store.dart';
 import 'data/page_words.dart';
+import 'data/tajweed.dart';
 import 'data/text_library.dart';
 import 'data/user_library.dart';
 import 'sync/app_sync.dart';
@@ -51,6 +52,9 @@ class AppModel extends ChangeNotifier {
         reminder = FridayReminder(prefs),
         memo = MemoriseState(prefs) {
     memo.addListener(notifyListeners);
+    // The daily khatmah reminder runs while a plan has portions left.
+    reminder.khatmahActive = memo.khatmahRunning;
+    memo.addListener(() => reminder.khatmahChanged(memo.khatmahRunning));
     _page = library.lastPage;
     final d = Edition.defaults(Localizer.shared.language);
     translationID = prefs.getString('translation') ?? d.$1;
@@ -185,6 +189,7 @@ class AppModel extends ChangeNotifier {
   final AudioController audio;
   final pageStore = PageStore();
   final words = PageWords();
+  final tajweed = TajweedPages();
   final UpdateChecker updates;
 
   int _page = 1;
@@ -246,6 +251,15 @@ class AppModel extends ChangeNotifier {
     await ready;
     showDedication = false;
     goToAyah(const AyahKey(18, 1), select: false);
+    update(() {});
+  }
+
+  /// From the khatmah reminder: the next portion's first page.
+  Future<void> openKhatmah() async {
+    await ready;
+    showDedication = false;
+    final portion = memo.nextPortion;
+    if (portion != null) goTo(portion.$1);
     update(() {});
   }
 

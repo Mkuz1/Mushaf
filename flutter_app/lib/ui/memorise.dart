@@ -19,6 +19,7 @@ class MemoriseState extends ChangeNotifier {
     hintFirstWord = _prefs.getBool('memo/hint') ?? false;
     dimOthers = _prefs.getBool('memo/dim') ?? false;
     allahBlack = _prefs.getBool('allahBlack') ?? false;
+    tajweed = _prefs.getBool('tajweed') ?? false;
     for (final s in _prefs.getStringList('memo/mistakes') ?? const <String>[]) {
       final parts = s.split(':');
       if (parts.length == 3) {
@@ -49,6 +50,7 @@ class MemoriseState extends ChangeNotifier {
       ..setBool('memo/hint', hintFirstWord)
       ..setBool('memo/dim', dimOthers)
       ..setBool('allahBlack', allahBlack)
+      ..setBool('tajweed', tajweed)
       ..setStringList('memo/mistakes', [for (final m in mistakes) '${m.key.sura}:${m.key.ayah}:${m.position}'])
       ..setString('memo/surahs', jsonEncode({for (final e in surahStates.entries) '${e.key}': e.value.index}))
       ..setString(
@@ -106,6 +108,79 @@ class MemoriseState extends ChangeNotifier {
 
   /// Draw the word Allah in the ink colour instead of red.
   bool allahBlack = false;
+
+  /// Pages shown as text coloured by the rules of tajweed (see tajweed_page.dart) instead of the printed image.
+  bool tajweed = false;
+
+  // MARK: Sync
+
+  /// What follows the reader to other devices: surahs memorised, mistakes, the khatmah plan and these settings.
+  Map<String, Object?> snapshot() => {
+        for (final e in surahStates.entries)
+          'ms/${e.key}': {'s': e.value.name, if (revisedOn[e.key] != null) 'r': revisedOn[e.key]!.toIso8601String()},
+        for (final m in mistakes) 'mk/${m.key.sura}:${m.key.ayah}:${m.position}': true,
+        if (khatmahDays != null && khatmahStart != null)
+          'khatmah': {'days': khatmahDays, 'start': khatmahStart!.toIso8601String(), 'done': khatmahDone},
+        'set/allahBlack': allahBlack,
+        'set/tajweed': tajweed,
+        'set/hint': hintFirstWord,
+        'set/dim': dimOthers,
+      };
+
+  /// Applies one item from another device; returns whether it was one of these.
+  bool applySynced(String key, Object? value, {required bool deleted}) {
+    final v = value is Map ? value.cast<String, Object?>() : const <String, Object?>{};
+    if (key.startsWith('ms/')) {
+      final sura = int.tryParse(key.substring(3));
+      if (sura == null || sura < 1 || sura > 114) return true;
+      final state = SurahState.values.asNameMap()[v['s']];
+      if (deleted || state == null || state == SurahState.notYet) {
+        surahStates.remove(sura);
+      } else {
+        surahStates[sura] = state;
+      }
+      final r = DateTime.tryParse('${v['r']}');
+      if (r != null) revisedOn[sura] = r;
+    } else if (key.startsWith('mk/')) {
+      final parts = key.substring(3).split(':').map(int.tryParse).toList();
+      if (parts.length != 3 || parts.contains(null)) return true;
+      final word = WordRef(AyahKey(parts[0]!, parts[1]!), parts[2]!);
+      if (deleted) {
+        mistakes.remove(word);
+      } else {
+        mistakes.add(word);
+      }
+    } else if (key == 'khatmah') {
+      if (deleted) {
+        khatmahDays = null;
+        khatmahStart = null;
+        khatmahDone = 0;
+      } else if (v['days'] is int && DateTime.tryParse('${v['start']}') != null) {
+        khatmahDays = v['days'] as int;
+        khatmahStart = DateTime.parse('${v['start']}');
+        khatmahDone = v['done'] is int ? v['done'] as int : 0;
+      }
+    } else if (!deleted && value is bool && key.startsWith('set/')) {
+      switch (key.substring(4)) {
+        case 'allahBlack':
+          allahBlack = value;
+        case 'tajweed':
+          tajweed = value;
+        case 'hint':
+          hintFirstWord = value;
+        case 'dim':
+          dimOthers = value;
+        default:
+          return false;
+      }
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /// Saves and redraws after [applySynced].
+  void syncedChanges() => update(() {});
 
   void setHideWords(bool on) => update(() {
     hideWords = on;
@@ -197,6 +272,9 @@ class MemoriseState extends ChangeNotifier {
 
   /// Daily portions read so far.
   int khatmahDone = 0;
+
+  /// A plan with portions left to read.
+  bool get khatmahRunning => khatmahDays != null && nextPortion != null;
 
   int get pagesPerDay => ((Quran.pageCount) / (khatmahDays ?? 30)).ceil();
 

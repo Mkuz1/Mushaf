@@ -68,6 +68,13 @@ void main() {
         File('$text/$e.json').copySync(p.join(Paths.text.path, '$e.json'));
       }
       File('$text/meta.json').copySync(p.join(Paths.data.path, 'meta.json'));
+      final tajweed = Directory('$text/tajweed');
+      if (tajweed.existsSync()) {
+        Directory(p.join(Paths.text.path, 'tajweed')).createSync(recursive: true);
+        for (final f in tajweed.listSync().whereType<File>()) {
+          f.copySync(p.join(Paths.text.path, 'tajweed', p.basename(f.path)));
+        }
+      }
     }
     final extra = const String.fromEnvironment('PAGES');
     for (final d in ['../pages', if (extra.isNotEmpty) extra]) {
@@ -165,6 +172,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    if (_page > 2) {
+      for (final pg in model.visiblePages()) {
+        await tester.runAsync(() => model.tajweed.ensure(pg));
+      }
+      m.update(() => m.tajweed = true);
+      await tester.pump();
+      await shot('$_name-$language-12-tajweed');
+      m.update(() => m.tajweed = false);
+    } else {
     m.setHideWords(true);
     await tester.pump();
     await shot('$_name-$language-01-hidden');
@@ -195,6 +211,12 @@ void main() {
     await screen('09-similar', showSimilarVerses);
     await screen('10-recitation', showAudioOptions);
     await screen('11-settings', showSettings);
+    await tester.runAsync(() => model.tajweed.ensure(2));
+    m.update(() => m.tajweed = true);
+    await tester.pump();
+    await shot('$_name-$language-12-tajweed');
+    m.update(() => m.tajweed = false);
+    }
 
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpWidget(const SizedBox());

@@ -52,7 +52,7 @@ class _HomeState extends State<Home> {
     super.initState();
     model.bootstrap();
     applyScreenshotHook();
-    model.reminder.init(onOpen: model.openKahf).then((opened) {
+    model.reminder.init(onOpen: model.openKahf, onKhatmah: model.openKhatmah).then((opened) {
       if (opened) model.openKahf();
     });
     model.addListener(_controlsChanged);

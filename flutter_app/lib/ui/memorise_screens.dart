@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:record/record.dart';
 
 import '../app_model.dart';
+import '../core/friday_reminder.dart';
 import '../core/l10n.dart';
 import '../core/quran.dart';
 import '../core/storage.dart';
@@ -46,6 +47,7 @@ class MemoriseButton extends StatelessWidget {
             m.dimOthers,
             () => m.update(() => m.dimOthers = !m.dimOthers),
           ),
+          check(tr('Tajweed colours'), m.tajweed, () => m.update(() => m.tajweed = !m.tajweed)),
           const PopupMenuDivider(),
           item(tr('My memorisation'), Icons.grid_view, () => showMemorisationMap(context)),
           item(tr('Khatmah plan'), Icons.event_available, () => showKhatmah(context)),
@@ -94,6 +96,12 @@ Future<void> showMemoriseSheet(BuildContext context) => _sheet(context, (context
           value: m.dimOthers,
           onChanged: (v) => m.update(() => m.dimOthers = v),
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(tr('Tajweed colours')),
+          value: m.tajweed,
+          onChanged: (v) => m.update(() => m.tajweed = v),
+        ),
         const Divider(),
         for (final (label, icon, screen) in [
           ('My memorisation', Icons.grid_view, showMemorisationMap),
@@ -116,7 +124,7 @@ Future<void> showMemoriseSheet(BuildContext context) => _sheet(context, (context
 class MemoriseBar extends StatelessWidget {
   const MemoriseBar({super.key});
 
-  static bool get visible => memorise.hideWords || memorise.markMistakes;
+  static bool get visible => !memorise.tajweed && (memorise.hideWords || memorise.markMistakes);
 
   // A const widget isn't rebuilt with its parent: listen to the model.
   @override
@@ -422,6 +430,35 @@ Future<void> showKhatmah(BuildContext context) => _sheet(context, (context) {
               ],
             ),
           ),
+        ),
+      if (FridayReminder.supported && portion != null)
+        ListenableBuilder(
+          listenable: model.reminder,
+          builder: (context, _) {
+            final r = model.reminder;
+            return Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.notifications_outlined),
+                  title: Text(tr('Daily reminder')),
+                  value: r.khatmahEnabled,
+                  onChanged: r.setKhatmahEnabled,
+                ),
+                if (r.khatmahEnabled)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.schedule),
+                    title: Text(tr('Time')),
+                    trailing: Text(r.khatmahTime.format(context)),
+                    onTap: () async {
+                      final t = await showTimePicker(context: context, initialTime: r.khatmahTime);
+                      if (t != null) await r.setKhatmahTime(t);
+                    },
+                  ),
+              ],
+            );
+          },
         ),
       const SizedBox(height: 8),
       Align(

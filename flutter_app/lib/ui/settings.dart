@@ -155,6 +155,13 @@ class _Settings extends StatelessWidget {
                 onChanged: (v) => model.update(() => model.dualPage = v),
               ),
               SwitchListTile(
+                secondary: const Icon(Icons.palette_outlined),
+                title: Text(tr('Tajweed colours')),
+                subtitle: Text(tr("The page's verses as text coloured by the rules of tajweed")),
+                value: model.memo.tajweed,
+                onChanged: (v) => model.memo.update(() => model.memo.tajweed = v),
+              ),
+              SwitchListTile(
                 secondary: const Icon(Icons.format_color_text),
                 title: Text(tr('The name of Allah in black')),
                 subtitle: Text(tr('In the Coloured page, instead of red')),

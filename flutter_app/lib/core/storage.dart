@@ -61,6 +61,9 @@ class Remote {
   static Uri edition(String id) => Uri.parse('https://api.alquran.cloud/v1/quran/$id');
   static Uri pageWords(int page) => Uri.parse(
       'https://api.quran.com/api/v4/verses/by_page/$page?words=true&word_fields=text_uthmani&per_page=50');
+  /// A page's verses with the rules of tajweed marked (`<tajweed class=…>` around the letters concerned).
+  static Uri pageTajweed(int page) =>
+      Uri.parse('https://api.quran.com/api/v4/quran/verses/uthmani_tajweed?page_number=$page');
   static Uri audio(String reciter, AyahKey key) =>
       Uri.parse('https://everyayah.com/data/$reciter/${pad3(key.sura)}${pad3(key.ayah)}.mp3');
   /// Mushaf's own APK releases (public), where update notifications come from. Pages and data stay

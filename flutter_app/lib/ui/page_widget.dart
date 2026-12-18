@@ -12,6 +12,7 @@ import '../data/page_words.dart';
 import 'ayah_menu.dart';
 import 'common.dart';
 import 'memorise.dart';
+import 'tajweed_page.dart';
 
 final Map<int, Future<File>> _pageFutures = {};
 
@@ -76,6 +77,13 @@ class _MushafPageState extends State<MushafPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Tajweed: the page's verses as coloured text, no image needed.
+    if (memorise.tajweed) {
+      return _frame(
+        AspectRatio(aspectRatio: Quran.pageWidth / Quran.pageHeight, child: TajweedPage(page: page)),
+        model.theme == PageTheme.coloured,
+      );
+    }
     return FutureBuilder<File>(
       future: _file,
       builder: (context, snap) {
@@ -175,6 +183,11 @@ class _MushafPageState extends State<MushafPage> {
       ),
     );
 
+    return _frame(content, coloured);
+  }
+
+  /// The Coloured theme's gilded frame and the bookmark tassel around a page's [content].
+  Widget _frame(Widget content, bool coloured) {
     final framed = coloured
         ? Container(
             padding: const EdgeInsets.all(14),

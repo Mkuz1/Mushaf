@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,10 @@ import 'package:quran_reader_hd/core/quran.dart';
 import 'package:quran_reader_hd/core/storage.dart';
 import 'package:quran_reader_hd/data/page_words.dart';
 import 'package:quran_reader_hd/data/similar_verses.dart';
+import 'package:quran_reader_hd/data/tajweed.dart';
+import 'package:quran_reader_hd/sync/app_sync.dart';
+import 'package:quran_reader_hd/sync/sync_doc.dart';
+import 'package:quran_reader_hd/ui/tajweed_page.dart';
 import 'package:quran_reader_hd/data/text_library.dart';
 import 'package:quran_reader_hd/main.dart';
 import 'package:quran_reader_hd/ui/memorise.dart';
@@ -130,6 +135,70 @@ void main() {
     final found = SimilarVerses.shared.of(const AyahKey(2, 5))!;
     expect(found.first.key, const AyahKey(31, 5));
     expect(found.first.identical, isTrue);
+    await finish(tester);
+  });
+
+  testWidgets('memorisation data follows the reader to other devices', (tester) async {
+    await pump(tester, 'en');
+    memorise.setState(18, SurahState.memorised);
+    memorise.toggleMistake(const WordRef(AyahKey(2, 4), 3));
+    memorise.startKhatmah(30);
+    model.audio.speed = 1.25;
+    final target = AppSyncTarget(model);
+    final snap = target.snapshot();
+    expect((snap['ms/18'] as Map)['s'], 'memorised');
+    expect(snap['mk/2:4:3'], true);
+    expect((snap['khatmah'] as Map)['days'], 30);
+    expect(snap['set/speed'], 1.25);
+
+    // Another device: a surah memorised, the mistake cleared, the plan stopped, Allah in black, slower recitation.
+    target.apply({
+      'ms/36': const SyncItem(5, {'s': 'revising'}),
+      'mk/2:4:3': const SyncItem.deleted(5),
+      'khatmah': const SyncItem.deleted(5),
+      'set/allahBlack': const SyncItem(5, true),
+      'set/speed': const SyncItem(5, 0.75),
+    });
+    expect(memorise.stateOf(36), SurahState.revising);
+    expect(memorise.stateOf(18), SurahState.memorised);
+    expect(memorise.mistakes, isEmpty);
+    expect(memorise.khatmahDays, isNull);
+    expect(memorise.allahBlack, isTrue);
+    expect(model.audio.speed, 0.75);
+    // Saved, so it is there after a restart.
+    expect(MemoriseState(model.prefs).stateOf(36), SurahState.revising);
+    await finish(tester);
+  });
+
+  test('tajweed mark-up splits into coloured runs, without the verse number', () {
+    final runs = TajweedPages.parse(
+        'هُ<tajweed class=idgham_wo_ghunnah>دًى ل</tajweed>ِّلْمُتَّق<tajweed class=madda_permissible>ِي</tajweed>نَ <span class=end>٢</span>');
+    expect(runs.map((r) => r.text).join(), 'هُدًى لِّلْمُتَّقِينَ');
+    expect(runs.map((r) => r.rule).toList(),
+        [null, TajweedRule.idghamNoGhunnah, null, TajweedRule.maddPermissible, null]);
+  });
+
+  testWidgets('tajweed colours show the page as coloured text', (tester) async {
+    await pump(tester, 'en');
+    final cache = File(p.join(Paths.text.path, 'tajweed', 'page002.json'))..createSync(recursive: true);
+    cache.writeAsStringSync(jsonEncode({
+      'verses': [
+        {'verse_key': '2:1', 'text_uthmani_tajweed': 'ا<tajweed class=madda_necessary>لٓ</tajweed>مٓ <span class=end>١</span>'},
+        {'verse_key': '2:2', 'text_uthmani_tajweed': 'ذَٰلِكَ <tajweed class=ham_wasl>ٱ</tajweed>لْكِتَٰبُ <span class=end>٢</span>'},
+      ]
+    }));
+    // Loaded for real (file reads started inside the test's fake clock never finish).
+    await tester.runAsync(() => model.tajweed.ensure(2));
+    memorise.update(() => memorise.tajweed = true);
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(TajweedPage), findsOneWidget);
+    expect(find.byType(TajweedKey), findsOneWidget);
+    final text = tester.widget<RichText>(find.descendant(of: find.byType(TajweedPage), matching: find.byType(RichText)));
+    expect(text.text.toPlainText(), contains('لْكِتَٰبُ'));
+    expect(tester.takeException(), isNull);
     await finish(tester);
   });
 
