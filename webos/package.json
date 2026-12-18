@@ -1,0 +1,16 @@
+{
+  "name": "mushaf-webos",
+  "version": "1.11.1",
+  "private": true,
+  "description": "Mushaf for LG TV (webOS)",
+  "scripts": {
+    "build": "node build.js",
+    "package": "node build.js && ares-package dist -o out --no-minify",
+    "package:fhd": "node build.js --fhd && ares-package dist-fhd -o out-fhd --no-minify",
+    "shots": "node shots.js"
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "3.2.6",
+    "esbuild": "0.28.2"
+  }
+}
