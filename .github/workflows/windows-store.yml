@@ -112,7 +112,7 @@ jobs:
         with:
           name: winstore
           path: out
-          retention-days: 14
+          retention-days: 7
       - name: Put the files on the public releases repo (branch winstore-<version>)
         env:
           GH_TOKEN: ${{ secrets.MUSHAF_RELEASES_TOKEN }}
