@@ -42,23 +42,7 @@ fit() {
 
 shot() {  # shot <file> <wait> <launch arguments...>
   local file=$1 wait=$2; shift 2
-  
-# Checks of memorisation, not for the App Store: the name of Allah in red and in black, the words hidden (verse
-# numbers kept), some revealed, the first word as a hint, the other verses dimmed while one is recited, the
-# memorisation screen and the settings.
-for lang in en ar; do
-  m=(-language $lang -tvHelpSeen YES -dualPage YES -tvTheme Coloured -page 50)
-  shot "$CHECK/$lang-m1-allah-red.png" 35 "${m[@]}" -screen reader
-  shot "$CHECK/$lang-m2-allah-black.png" 35 "${m[@]}" -screen reader -allahBlack YES
-  shot "$CHECK/$lang-m3-hidden.png" 35 "${m[@]}" -screen reader -allahBlack YES -memo/hide YES
-  shot "$CHECK/$lang-m4-revealed.png" 40 "${m[@]}" -screen reader -memo/hide YES -reveal 9
-  shot "$CHECK/$lang-m5-hint.png" 40 "${m[@]}" -screen reader -memo/hide YES -memo/hint YES -reveal 3
-  shot "$CHECK/$lang-m6-dim.png" 40 "${m[@]}" -screen recite -memo/dim YES
-  shot "$CHECK/$lang-m7-mistakes.png" 35 "${m[@]}" -screen reader -memo/mistakes '("3:14:3","3:15:5")'
-  shot "$CHECK/$lang-m8-memorise.png" 30 "${m[@]}" -screen memorise
-  shot "$CHECK/$lang-m9-settings.png" 30 "${m[@]}" -screen settings
-done
-limit 30 xcrun simctl terminate "$UDID" $ID 2>/dev/null
+  limit 30 xcrun simctl terminate "$UDID" $ID 2>/dev/null
   limit 60 xcrun simctl launch "$UDID" $ID "$@" >/dev/null || return
   sleep "$wait"
   limit 60 xcrun simctl io "$UDID" screenshot "$file" >/dev/null && echo "$file $(sips -g pixelWidth -g pixelHeight "$file" | awk '/pixel/{printf "%s ", $2}')" && fit "$file"
