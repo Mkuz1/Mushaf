@@ -13,6 +13,8 @@ import 'common.dart';
 import 'dedication.dart';
 import 'dock.dart';
 import 'inspector.dart';
+import 'memorise.dart';
+import 'memorise_screens.dart';
 import 'reader.dart';
 import 'settings.dart';
 import 'sidebar.dart';
@@ -51,7 +53,7 @@ class _HomeState extends State<Home> {
     super.initState();
     model.bootstrap();
     applyScreenshotHook();
-    model.reminder.init(onOpen: model.openKahf).then((opened) {
+    model.reminder.init(onOpen: model.openKahf, onKhatmah: model.openKhatmah).then((opened) {
       if (opened) model.openKahf();
     });
     model.addListener(_controlsChanged);
@@ -151,7 +153,10 @@ class _HomeState extends State<Home> {
     final list = model.mode == ReadingMode.text ? _textMode.currentState : null;
     if (_isOk(key)) {
       if (event is! KeyDownEvent) return KeyEventResult.handled;
-      if (ayah != null) {
+      if (memorise.hideWords && list == null && ayah == null) {
+        // Hiding the words: OK shows the next word, as a tap does.
+        memorise.revealNextInView();
+      } else if (ayah != null) {
         _ayahMenu(ayah);
       } else {
         // Start from the ayah already highlighted here (where reading resumed), else the first in view.
@@ -684,6 +689,16 @@ class _HomeState extends State<Home> {
             icon: Icon(model.showSubjects ? Icons.palette : Icons.palette_outlined),
             tooltip: tr('Subjects'),
           ),
+          if (model.mode == ReadingMode.mushaf) ...[
+            IconButton(
+              onPressed: () => model.memo.update(() => model.memo.tajweed = !model.memo.tajweed),
+              isSelected: model.memo.tajweed,
+              icon: const Icon(Icons.format_color_text_outlined),
+              selectedIcon: const Icon(Icons.format_color_text),
+              tooltip: tr('Tajweed colours'),
+            ),
+            const MemoriseButton(),
+          ],
           IconButton(
             onPressed: () => model.library.toggleBookmark(page, title: model.pageTitle(page)),
             icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border),
@@ -730,6 +745,8 @@ class _HomeState extends State<Home> {
   /// swiping); the reading mode and settings move into a menu.
   List<Widget> _compactActions(BuildContext context, {required bool ready, required bool marked}) {
     final page = model.page;
+    // The tajweed button fits in the bar from 380 points wide; on narrower phones it is in the menu.
+    final roomy = MediaQuery.sizeOf(context).width >= 380;
     return [
       if (ready) ...[
         IconButton(
@@ -737,6 +754,14 @@ class _HomeState extends State<Home> {
           icon: Icon(model.showSubjects ? Icons.palette : Icons.palette_outlined),
           tooltip: tr('Subjects'),
         ),
+        if (model.mode == ReadingMode.mushaf && roomy)
+          IconButton(
+            onPressed: () => model.memo.update(() => model.memo.tajweed = !model.memo.tajweed),
+            isSelected: model.memo.tajweed,
+            icon: const Icon(Icons.format_color_text_outlined),
+            selectedIcon: const Icon(Icons.format_color_text),
+            tooltip: tr('Tajweed colours'),
+          ),
         IconButton(
           onPressed: () => model.library.toggleBookmark(page, title: model.pageTitle(page)),
           icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border),
@@ -763,6 +788,21 @@ class _HomeState extends State<Home> {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(model.mode == ReadingMode.mushaf ? Icons.notes : Icons.menu_book),
                 title: Text(tr(model.mode == ReadingMode.mushaf ? 'Translation & Tafsir' : 'Mushaf')),
+              ),
+            ),
+          if (ready && model.mode == ReadingMode.mushaf && !roomy)
+            CheckedPopupMenuItem(
+              value: () => model.memo.update(() => model.memo.tajweed = !model.memo.tajweed),
+              checked: model.memo.tajweed,
+              child: Text(tr('Tajweed colours')),
+            ),
+          if (ready && model.mode == ReadingMode.mushaf)
+            PopupMenuItem(
+              value: () => showMemoriseSheet(context),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(model.memo.hideWords ? Icons.school : Icons.school_outlined),
+                title: Text(tr('Memorise')),
               ),
             ),
           if (ready && model.mode == ReadingMode.mushaf)

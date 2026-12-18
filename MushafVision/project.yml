@@ -35,6 +35,7 @@ targets:
       - path: ../MushafMac/Sources/MushafMac/SyncWords.swift
       - path: ../MushafMac/Sources/MushafMac/Subjects.swift
       - path: ../MushafMac/Sources/MushafMac/SubjectData.swift
+      - path: ../MushafMac/Sources/MushafMac/Memorise.swift
     dependencies:
       - sdk: libsqlite3.tbd
     info:
@@ -45,6 +46,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: Record your recitation to compare it with the reciter. The recording stays on this device.
         UIUserInterfaceStyle: Dark
         UIAppFonts: [Amiri-Regular.ttf, Amiri-Bold.ttf, AmiriQuran-Regular.ttf]
         UIApplicationSceneManifest:

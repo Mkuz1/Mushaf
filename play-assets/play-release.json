@@ -7,8 +7,8 @@
     "tvBanner": "tv/tv-banner-1280x720.png"
   },
   "releaseNotes": {
-    "en-US": "• Fixed: the passage titles above the page now change when you turn the page",
-    "fr-FR": "• Corrigé : les titres des passages au-dessus de la page changent désormais quand vous tournez la page",
-    "ar": "• إصلاح: عناوين المقاطع فوق الصفحة تتغيّر الآن عند قلب الصفحة"
+    "en-US": "• Memorisation: hide the words (verse numbers kept), reveal word by word, hints, mistakes, record and compare, surahs memorised, khatmah plan with a daily reminder\n• Tajweed colours on the printed page\n• Setting: the name of Allah in black\n• Recitation speed and pause before repeats\n• Fixed: passage titles change when you turn the page",
+    "fr-FR": "• Mémorisation : masquer les mots (numéros gardés), révéler mot par mot, indices, erreurs, enregistrer et comparer, sourates mémorisées, khatmah avec rappel quotidien\n• Couleurs du tajwid sur la page imprimée\n• Réglage : le nom d'Allah en noir\n• Vitesse de récitation et pause avant les répétitions\n• Corrigé : les titres des passages changent quand vous tournez la page",
+    "ar": "• الحفظ: إخفاء الكلمات مع إبقاء أرقام الآيات، الإظهار كلمة كلمة، التلميح، الأخطاء، التسجيل والمقارنة، السور المحفوظة، خطة ختمة بتذكير يومي\n• ألوان التجويد على الصفحة المطبوعة\n• إعداد: لفظ الجلالة بالأسود\n• سرعة التلاوة ومهلة قبل التكرار\n• إصلاح: عناوين المقاطع تتغيّر عند قلب الصفحة"
   }
 }

@@ -28,6 +28,7 @@ targets:
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
         com.apple.security.files.user-selected.read-write: true
+        com.apple.security.device.audio-input: true
     info:
       path: Info.plist
       properties:
@@ -40,6 +41,7 @@ targets:
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         NSHighResolutionCapable: true
         ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: Record your recitation to compare it with the reciter. The recording stays on this Mac.
         NSHumanReadableCopyright: Free, as a Sadaqa Jariyah.
         CFBundleURLTypes:
           - CFBundleURLName: com.kousa.mushaf

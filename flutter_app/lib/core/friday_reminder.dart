@@ -37,7 +37,7 @@ class FridayReminder extends ChangeNotifier {
 
   /// Sets up notifications; [onOpen] runs when the reminder is tapped while the app runs. Returns true when the
   /// app was started by tapping it.
-  Future<bool> init({required VoidCallback onOpen}) async {
+  Future<bool> init({required VoidCallback onOpen, VoidCallback? onKhatmah}) async {
     if (!supported) return false;
     try {
       tzdata.initializeTimeZones();
@@ -61,11 +61,16 @@ class FridayReminder extends ChangeNotifier {
         ),
         onDidReceiveNotificationResponse: (r) {
           if (r.payload == payload) onOpen();
+          if (r.payload == khatmahPayload) onKhatmah?.call();
         },
       );
       _ready = true;
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (enabled && (_prefs.getBool('kahfAsked') ?? false)) await _schedule();
+      await _scheduleKhatmah();
+      if ((launch?.didNotificationLaunchApp ?? false) && launch?.notificationResponse?.payload == khatmahPayload) {
+        onKhatmah?.call();
+      }
       return (launch?.didNotificationLaunchApp ?? false) && launch?.notificationResponse?.payload == payload;
     } catch (e) {
       debugPrint('Friday reminder unavailable: $e');
@@ -96,8 +101,93 @@ class FridayReminder extends ChangeNotifier {
     await _schedule();
   }
 
-  /// Schedules it again, in the language now in use.
-  Future<void> languageChanged() => _schedule();
+  /// Schedules them again, in the language now in use.
+  Future<void> languageChanged() async {
+    await _schedule();
+    await _scheduleKhatmah();
+  }
+
+  // MARK: Khatmah
+
+  static const khatmahPayload = 'khatmah';
+  static const _khatmahId = 1900;
+
+  /// A daily reminder for the khatmah plan's portion, off until turned on in the plan.
+  bool get khatmahEnabled => _prefs.getBool('khatmahReminder') ?? false;
+  TimeOfDay get khatmahTime =>
+      TimeOfDay(hour: _prefs.getInt('khatmahHour') ?? 20, minute: _prefs.getInt('khatmahMinute') ?? 0);
+
+  /// Whether a plan is running (set by the plan): no plan, no reminder.
+  bool khatmahActive = false;
+
+  Future<void> setKhatmahEnabled(bool on) async {
+    if (on && _ready) on = await _requestPermission();
+    await _prefs.setBool('khatmahReminder', on);
+    notifyListeners();
+    await _scheduleKhatmah();
+  }
+
+  Future<void> setKhatmahTime(TimeOfDay t) async {
+    await _prefs.setInt('khatmahHour', t.hour);
+    await _prefs.setInt('khatmahMinute', t.minute);
+    notifyListeners();
+    await _scheduleKhatmah();
+  }
+
+  /// Called when the plan starts, stops or finishes.
+  Future<void> khatmahChanged(bool active) async {
+    if (active == khatmahActive) return;
+    khatmahActive = active;
+    await _scheduleKhatmah();
+  }
+
+  Future<void> _scheduleKhatmah() async {
+    if (!_ready) return;
+    try {
+      for (var i = 0; i < 14; i++) {
+        await _plugin.cancel(id: _khatmahId + i);
+      }
+      if (!khatmahEnabled || !khatmahActive) return;
+      const details = NotificationDetails(
+        android: AndroidNotificationDetails('khatmah', 'Khatmah',
+            channelDescription: "A daily reminder for the khatmah plan's portion",
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority),
+        iOS: DarwinNotificationDetails(),
+        macOS: DarwinNotificationDetails(),
+        windows: WindowsNotificationDetails(),
+      );
+      final now = tz.TZDateTime.now(tz.local);
+      final t = khatmahTime;
+      var first = tz.TZDateTime(now.location, now.year, now.month, now.day, t.hour, t.minute);
+      if (!first.isAfter(now)) first = tz.TZDateTime(now.location, now.year, now.month, now.day + 1, t.hour, t.minute);
+      final title = tr('Khatmah plan'), body = tr("Time for today's portion.");
+      if (Platform.isWindows) {
+        for (var i = 0; i < 14; i++) {
+          await _plugin.zonedSchedule(
+              id: _khatmahId + i,
+              scheduledDate: first.add(Duration(days: i)),
+              notificationDetails: details,
+              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+              title: title,
+              body: body,
+              payload: khatmahPayload);
+        }
+      } else {
+        await _plugin.zonedSchedule(
+            id: _khatmahId,
+            scheduledDate: first,
+            notificationDetails: details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            title: title,
+            body: body,
+            payload: khatmahPayload,
+            matchDateTimeComponents: DateTimeComponents.time);
+      }
+    } catch (e) {
+      debugPrint('Khatmah reminder not scheduled: $e');
+    }
+  }
 
   Future<bool> _requestPermission() async {
     if (Platform.isAndroid) {

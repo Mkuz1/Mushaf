@@ -127,6 +127,12 @@ struct MushafReader: View {
         .onKeyPress(.rightArrow) { model.turn(forward: false); return .handled }
         .onKeyPress(.space) { AudioBar.playPause(model); return .handled }
         .onKeyPress(.escape) { model.selected = nil; return .handled }
+        // Hiding words: Return reveals the next word.
+        .onKeyPress(.return) {
+            guard model.memo.hideWords, let db = model.db else { return .ignored }
+            model.memo.revealNextInView(model.visiblePages.flatMap { db.ayahs(page: $0) }, db: db)
+            return .handled
+        }
         // The spread is laid out in book order; don't let an Arabic UI mirror it.
         .environment(\.layoutDirection, .leftToRight)
     }
@@ -181,6 +187,7 @@ struct PageView: View {
                         .interpolation(.high)
                         .aspectRatio(Quran.pageImageSize, contentMode: .fit)
                         .modifier(InkForScheme(dark: model.invertsInk(scheme)))
+                        .overlay { memoLayers(image) }
                         .overlay { allahLayer(image) }
                         .overlay { GeometryReader { geo in interactionLayer(size: geo.size) } }
                         .overlay { GeometryReader { geo in noteTabs(size: geo.size) } }
@@ -249,20 +256,75 @@ struct PageView: View {
     /// Recolours each name of Allah: the page's own ink (its alpha) drawn in red, masked to those words.
     @ViewBuilder
     private func allahLayer(_ image: NSImage) -> some View {
-        if model.theme == .coloured, let refs = model.words.allahWords[page], let db = model.db {
+        if model.theme == .coloured, !model.memo.allahBlack, let refs = model.words.allahWords[page], let db = model.db {
+            // Hidden words stay hidden: only the names of Allah still showing are drawn.
+            let shown = model.memo.shownWords(db: db, page: page)
             Image(nsImage: image)
                 .resizable()
                 .renderingMode(.template)
                 .foregroundStyle(Color.allahRed)
                 .mask {
                     Canvas { ctx, size in
-                        for g in db.glyphs(page: page) where refs.contains(WordRef(key: g.key, position: g.position)) {
+                        for g in db.glyphs(page: page) {
+                            let word = WordRef(key: g.key, position: g.position)
+                            guard refs.contains(word), shown?.contains(word) ?? true else { continue }
                             ctx.fill(Path(toView(g.rect, size).insetBy(dx: -1, dy: -2)), with: .color(.white))
                         }
                     }
                 }
                 .allowsHitTesting(false)
         }
+    }
+
+    /// The colour under the page's ink, to hide words with.
+    private var paperColour: Color {
+        switch model.theme {
+        case .coloured: .parchment
+        case .classic: .paper
+        case .night: .night
+        }
+    }
+
+    /// Memorisation: the hidden words, the other verses dimmed, the mistakes (Memorise.swift).
+    @ViewBuilder
+    private func memoLayers(_ image: NSImage) -> some View {
+        let memo = model.memo
+        if let db = model.db {
+            let focus = memo.dimOthers ? model.audio.current : nil
+            if focus != nil || !memo.mistakes.isEmpty {
+                MarksLayer(db: db, page: page, focus: focus, mistakes: memo.mistakes, paper: paperColour)
+            }
+            if memo.hideWords {
+                let dark = model.invertsInk(scheme)
+                HiddenWordsLayer(layers: HiddenLayers(db: db, page: page, memo: memo), paper: paperColour,
+                                 inkColor: dark ? .white : .black) {
+                    Image(nsImage: image).resizable().interpolation(.high)
+                        .modifier(InkForScheme(dark: dark))
+                }
+            }
+        }
+    }
+
+    /// A click on the page: in hide mode it reveals the ayah's next word (⌥-click the whole ayah); marking
+    /// mistakes, it marks the word; otherwise it selects the ayah.
+    private func clicked(at loc: CGPoint, size: CGSize) {
+        guard let db = model.db else { return }
+        let p = toImage(loc, size)
+        let memo = model.memo
+        if memo.markMistakes {
+            if let word = db.word(at: p, page: page) { memo.toggleMistake(word) }
+            return
+        }
+        let key = db.ayah(at: p, page: page)
+        if memo.hideWords, let key {
+            if NSEvent.modifierFlags.contains(.option) {
+                memo.peek = memo.peek == key ? nil : key
+            } else {
+                memo.revealNext(key, db: db)
+            }
+            return
+        }
+        model.selected = key == model.selected ? nil : key
     }
 
     @ViewBuilder
@@ -299,10 +361,7 @@ struct PageView: View {
                 model.audio.play(from: key)
             }
         }
-        .onTapGesture { loc in
-            let key = db?.ayah(at: toImage(loc, size), page: page)
-            model.selected = key == model.selected ? nil : key
-        }
+        .onTapGesture { loc in clicked(at: loc, size: size) }
         .contextMenu {
             if let key = menuKey ?? model.selected { AyahMenu(key: key) }
         }

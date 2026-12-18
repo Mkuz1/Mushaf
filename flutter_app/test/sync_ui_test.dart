@@ -166,6 +166,8 @@ void main() {
     unawaitedSettings(tester.element(find.byType(Home)));
     await settle();
     await tester.scrollUntilVisible(find.byType(SyncTile), 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.byType(SyncTile));
+    await settle(1);
     await settle(1);
     expect(find.text(tr('Off')), findsOneWidget);
     await shot('1-settings');
@@ -209,6 +211,8 @@ void main() {
     unawaitedSettings(tester.element(find.byType(Home)));
     await settle();
     await tester.scrollUntilVisible(find.byType(SyncTile), 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.byType(SyncTile));
+    await settle(1);
     await tester.tap(find.byType(SyncTile));
     await settle();
     await tester.tap(find.text(tr('Turn Off')));

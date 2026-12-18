@@ -12,7 +12,7 @@ struct MainView: View {
     @State private var sheet: SheetKind?
 
     enum SheetKind: String, Identifiable {
-        case recitation, settings, help
+        case recitation, settings, help, memorise
         var id: String { rawValue }
     }
 
@@ -67,6 +67,13 @@ struct MainView: View {
             try? await Task.sleep(for: .seconds(4))
             sheet = kind
         }
+        // -reveal N: with the words hidden, reveals the first N words, as N clicks would.
+        .task {
+            let n = UserDefaults.standard.integer(forKey: "reveal")
+            guard n > 0 else { return }
+            try? await Task.sleep(for: .seconds(10))
+            for _ in 0..<n { model.revealNextWord() }
+        }
         #endif
         .modalScreen(item: $sheet, onDismiss: {
             model.helpSeen = true
@@ -77,6 +84,7 @@ struct MainView: View {
                 case .recitation: RecitationSheet(close: { sheet = nil })
                 case .settings: SettingsSheet(showHelp: { sheet = .help }, close: { sheet = nil })
                 case .help: HelpView(close: { sheet = nil })
+                case .memorise: MemoriseSheet(close: { sheet = nil })
                 }
             }
             .environment(model)
@@ -137,6 +145,8 @@ struct MainView: View {
     }
 
     private func readerClicked() {
+        // Hiding words: the click reveals the next word (choose a verse with the words shown).
+        if model.memo.hideWords && !model.ayahMode { model.revealNextWord(); return }
         if model.ayahMode { model.ayahActions = true } else { model.startAyahMode() }
     }
 
@@ -199,6 +209,8 @@ struct TopBar: View {
                        selected: model.showSubjects) { model.showSubjects.toggle() }
             IconButton(icon: model.isBookmarked ? "bookmark.fill" : "bookmark", label: t("Bookmark"),
                        selected: model.isBookmarked) { model.toggleBookmark() }
+            IconButton(icon: model.memo.hideWords ? "eye.slash.fill" : "brain.head.profile", label: tr("Memorise"),
+                       selected: model.memo.hideWords) { sheet = .memorise }
             IconButton(icon: "book.pages", label: t("Two pages"), selected: model.dualPage) { model.dualPage.toggle() }
             IconButton(icon: "arrow.up.left.and.arrow.down.right", label: t("Full screen")) {
                 model.mode = .mushaf

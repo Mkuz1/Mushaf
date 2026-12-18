@@ -51,6 +51,7 @@ struct ReaderView: View {
 
     private var hint: String {
         if model.fullScreen && !model.ayahMode { return t("Back: leave full screen") }
+        if model.memo.hideWords && !model.ayahMode { return tr("Click: reveal the next word · ◀ ▶ turn the pages") }
         return model.ayahMode ? t("◀ ▶ move between verses · Click: options · Back: done")
             : t("◀ ▶ turn the pages · Click: choose a verse · ▲ top bar · ▼ player")
     }
@@ -96,6 +97,7 @@ struct TVPageView: View {
             paper
             if let image = model.image(page) {
                 Image(uiImage: image).resizable().interpolation(.high).renderingMode(.template).foregroundStyle(ink)
+                memoLayers(image)
                 allahLayer(image)
                 highlights
                 #if !os(tvOS)
@@ -130,12 +132,35 @@ struct TVPageView: View {
         }
     }
 
+    /// Memorisation: the other verses dimmed while one is recited, mistakes, and the hidden words.
+    @ViewBuilder
+    private func memoLayers(_ image: UIImage) -> some View {
+        let memo = model.memo
+        if let db = model.db {
+            let focus = memo.dimOthers ? model.audio.current : nil
+            if focus != nil || !memo.mistakes.isEmpty {
+                MarksLayer(db: db, page: page, focus: focus, mistakes: memo.mistakes, paper: paper)
+            }
+            if memo.hideWords {
+                HiddenWordsLayer(layers: HiddenLayers(db: db, page: page, memo: memo), paper: paper, inkColor: ink) {
+                    Image(uiImage: image).resizable().interpolation(.high).renderingMode(.template).foregroundStyle(ink)
+                }
+            }
+        }
+    }
+
     /// The page's own ink, in red, masked to each name of Allah (Coloured pages).
     @ViewBuilder
     private func allahLayer(_ image: UIImage) -> some View {
-        if model.style == .coloured, let refs = model.words.allahWords[page], !refs.isEmpty, let db = model.db {
+        if model.style == .coloured, !model.memo.allahBlack, let refs = model.words.allahWords[page], !refs.isEmpty,
+           let db = model.db {
+            // Hidden words stay hidden: only the names of Allah still showing are drawn.
+            let shown = model.memo.shownWords(db: db, page: page)
             let rects = db.glyphs(page: page)
-                .filter { refs.contains(WordRef(key: $0.key, position: $0.position)) }
+                .filter { g in
+                    let word = WordRef(key: g.key, position: g.position)
+                    return refs.contains(word) && (shown?.contains(word) ?? true)
+                }
                 .map(\.rect)
             Image(uiImage: image).resizable().interpolation(.high).renderingMode(.template)
                 .foregroundStyle(TV.allahRed)

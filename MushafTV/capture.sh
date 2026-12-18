@@ -35,6 +35,7 @@ shot() {  # shot <file> <wait> <launch arguments...>
   xcrun simctl io "$UDID" screenshot "$file" >/dev/null && echo "$file"
 }
 
+if [ "${PREVIEW:-}" != 1 ]; then
 for lang in en fr ar; do
   mkdir -p "$OUT/$lang"
   rm -f "$OUT/$lang"/*.png
@@ -46,5 +47,23 @@ for lang in en fr ar; do
   shot "$OUT/$lang/05.png" 30 "${common[@]}" -screen reader -page 293 -tvTheme Night
   shot "$OUT/$lang/06.png" 20 -language $lang -tvHelpSeen NO -screen help -tvTheme Coloured
   shot "$OUT/$lang/07.png" 15 -language $lang -tvHelpSeen YES -screen dedication -page 1
+done
+fi
+
+# Checks of memorisation, not for the App Store: the name of Allah in red and in black, the words hidden (verse
+# numbers kept), some revealed, the first word as a hint, the other verses dimmed while one is recited, the
+# memorisation screen and the settings.
+CHECK=check
+mkdir -p "$CHECK"
+for lang in en ar; do
+  m=(-language $lang -tvHelpSeen YES -dualPage YES -tvTheme Coloured -page 50)
+  shot "$CHECK/$lang-m1-allah-red.png" 35 "${m[@]}" -screen reader
+  shot "$CHECK/$lang-m2-allah-black.png" 35 "${m[@]}" -screen reader -allahBlack YES
+  shot "$CHECK/$lang-m3-hidden.png" 35 "${m[@]}" -screen reader -allahBlack YES -memo/hide YES
+  shot "$CHECK/$lang-m4-revealed.png" 40 "${m[@]}" -screen reader -memo/hide YES -reveal 9
+  shot "$CHECK/$lang-m5-hint.png" 40 "${m[@]}" -screen reader -memo/hide YES -memo/hint YES -reveal 3
+  shot "$CHECK/$lang-m6-dim.png" 40 "${m[@]}" -screen recite -memo/dim YES
+  shot "$CHECK/$lang-m8-memorise.png" 30 "${m[@]}" -screen memorise
+  shot "$CHECK/$lang-m9-settings.png" 30 "${m[@]}" -screen settings
 done
 xcrun simctl terminate "$UDID" $ID 2>/dev/null

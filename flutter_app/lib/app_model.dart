@@ -15,10 +15,12 @@ import 'data/glyph_db.dart';
 import 'data/meta.dart';
 import 'data/page_store.dart';
 import 'data/page_words.dart';
+import 'data/tajweed.dart';
 import 'data/text_library.dart';
 import 'data/user_library.dart';
 import 'sync/app_sync.dart';
 import 'sync/sync_service.dart';
+import 'ui/memorise.dart';
 import 'update/update_checker.dart';
 
 enum ReadingMode { mushaf('Mushaf'), text('Translation & Tafsir');
@@ -40,11 +42,19 @@ late AppModel model;
 class AppModel extends ChangeNotifier {
   final SharedPreferences prefs;
   final FridayReminder reminder;
+
+  /// Memorisation views, the surahs memorised and the khatmah plan.
+  final MemoriseState memo;
   AppModel(this.prefs)
       : library = UserLibrary(prefs),
         audio = AudioController(prefs),
         updates = UpdateChecker(prefs),
-        reminder = FridayReminder(prefs) {
+        reminder = FridayReminder(prefs),
+        memo = MemoriseState(prefs) {
+    memo.addListener(notifyListeners);
+    // The daily khatmah reminder runs while a plan has portions left.
+    reminder.khatmahActive = memo.khatmahRunning;
+    memo.addListener(() => reminder.khatmahChanged(memo.khatmahRunning));
     _page = library.lastPage;
     final d = Edition.defaults(Localizer.shared.language);
     translationID = prefs.getString('translation') ?? d.$1;
@@ -179,6 +189,7 @@ class AppModel extends ChangeNotifier {
   final AudioController audio;
   final pageStore = PageStore();
   final words = PageWords();
+  final tajweed = TajweedPages();
   final UpdateChecker updates;
 
   int _page = 1;
@@ -240,6 +251,15 @@ class AppModel extends ChangeNotifier {
     await ready;
     showDedication = false;
     goToAyah(const AyahKey(18, 1), select: false);
+    update(() {});
+  }
+
+  /// From the khatmah reminder: the next portion's first page.
+  Future<void> openKhatmah() async {
+    await ready;
+    showDedication = false;
+    final portion = memo.nextPortion;
+    if (portion != null) goTo(portion.$1);
     update(() {});
   }
 

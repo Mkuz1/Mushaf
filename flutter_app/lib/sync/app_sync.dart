@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../app_model.dart';
+import '../audio/audio_controller.dart';
 import '../audio/reciters.dart';
 import '../core/l10n.dart';
 import '../core/quran.dart';
@@ -18,8 +19,10 @@ class SyncedPosition {
 }
 
 /// The settings that follow the reader to every device. Screen-specific ones (two pages, brightness, full screen)
-/// and reminders stay on each device.
-const syncedSettings = ['language', 'translation', 'tafsir', 'reciter', 'theme', 'subjects', 'study', 'swipe'];
+/// and reminders stay on each device. Memorisation adds its own (see MemoriseState.snapshot).
+const syncedSettings = [
+  'language', 'translation', 'tafsir', 'reciter', 'theme', 'subjects', 'study', 'swipe', 'speed', 'repeatPause',
+];
 
 /// Connects sync to the app: what it holds, and how changes from other devices come in.
 class AppSyncTarget implements SyncTarget {
@@ -46,6 +49,9 @@ class AppSyncTarget implements SyncTarget {
         'set/subjects': model.showSubjects,
         'set/study': model.studyDisplay.name,
         'set/swipe': model.swipeEnabled,
+        'set/speed': model.audio.speed,
+        'set/repeatPause': model.audio.repeatPause,
+        ...model.memo.snapshot(),
       };
 
   @override
@@ -54,8 +60,12 @@ class AppSyncTarget implements SyncTarget {
 
   @override
   void apply(SyncItems changed) {
-    var library = false;
+    var library = false, memo = false;
     for (final MapEntry(:key, value: item) in changed.entries) {
+      if (model.memo.applySynced(key, item.value, deleted: item.deleted)) {
+        memo = true;
+        continue;
+      }
       final v = item.value is Map ? (item.value as Map).cast<String, Object?>() : const <String, Object?>{};
       if (key.startsWith('bm/')) {
         final page = int.tryParse(key.substring(3));
@@ -77,6 +87,7 @@ class AppSyncTarget implements SyncTarget {
       }
     }
     if (library) _library.saveSynced();
+    if (memo) model.memo.syncedChanges();
     _applySettings({
       for (final e in changed.entries)
         if (e.key.startsWith('set/') && !e.value.deleted) e.key.substring(4): e.value.value,
@@ -88,6 +99,10 @@ class AppSyncTarget implements SyncTarget {
     // The language first: changing it also picks that language's default translation and tafsir.
     final language = AppLanguage.values.where((l) => l.code == s['language']).firstOrNull;
     if (language != null) model.setLanguage(language);
+    final speed = s['speed'];
+    if (speed is num && AudioController.speedChoices.contains(speed.toDouble())) model.audio.speed = speed.toDouble();
+    final pause = s['repeatPause'];
+    if (pause is int && AudioController.pauseChoices.contains(pause)) model.audio.repeatPause = pause;
     final reciter = s['reciter'];
     if (reciter is String && reciters.any((r) => r.id == reciter)) model.audio.reciter = reciter;
     model.update(() {
