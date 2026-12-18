@@ -8,7 +8,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-18._
 
 | | |
 |---|---|
-| Version | **1.11.0** (build 33) **live on the App Store** (iPhone/iPad, Mac, Apple TV, Vision Pro; checked 2026-12-18); Microsoft Store **published**; Google Play still in review. **1.11.1** (build 34; `flutter_app/pubspec.yaml`, `MushafMac/VERSION`) ready on the branch: the titles fix and colour coding on Mac/TV/Vision |
+| Version | **1.11.1** (build 34) **in review on every store** since 2026-12-18: App Store (iPhone/iPad 34, Mac 4, Apple TV 12, Vision Pro 11), Google Play production (version code 34, replaced the pending 1.11.0), Microsoft Store; direct downloads live (GitHub v1.11.1 and Mkuz1/Mushaf-releases). 1.11.0 is live on the App Store and Microsoft Store |
 | Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), **Apple Vision Pro** (`MushafVision/`), web reader |
 | App Store | **Live on iPhone, iPad, Mac, Apple TV and Apple Vision Pro**: id6835142974 (iPhone/iPad approved 2026-12-02; native Mac 1.10.13 shown Ready for Sale in App Store Connect on 2026-12-03; visionOS 1.10.13 approved and Ready for Sale 2026-12-16). The DMG stays as a direct-download alternative |
 | Google Play | **Live**: `com.mushaf.myapp` |
@@ -18,6 +18,8 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-18._
 
 ## Recent changes
 
+- 2026-12-18: **1.11.1 released everywhere.** All four Apple platforms submitted to App Review (iPhone/iPad after the categories fix); Google Play production 1.11.1 (code 34) committed, replacing 1.11.0 still in review (Mohamad's choice); Microsoft Store submitted; Release run by hand filled in v1.11.1 (all 5 downloads) and published it to Mkuz1/Mushaf-releases.
+- 2026-12-18: **Next version, asked by Mohamad**: a memorisation view that hides the verse words and keeps the verse numbers, and a setting for the word Allah in black instead of red; plus a survey of the leading Mushaf apps (Tarteel, Mushaf Al-Waqar, Ayaty, Itqan, Hafiz, Ayat KSU, Quran.com, Ayah, Wahy, Muslim Pro, Quran Majeed) for ideas. The page data allows the hide view: the last glyph of each ayah in `ayahinfo_1024.db` is its number marker, so words can be masked one by one.
 - 2026-12-18: **1.11.1 release fixes**: the main Release's Windows build file was deleted by "Keep only the latest build" (a branch build of the same name had finished a minute later), so v1.11.1 went out with 3 of 4 downloads and not to Mkuz1/Mushaf-releases. The cleanup now keeps the newest file per name *per branch*; `release.yml` run by hand now fills in a release that lacks the Windows installer (uploads to the existing release, creates or completes the Mushaf-releases one). Android's first build failed on Maven Central rate limiting (429); the rerun passed. Mac (build 4), Apple TV (12) and Vision Pro (11) submitted to App Review; Windows submitted to the Microsoft Store.
 - 2026-12-18: **Build files (GitHub Actions artifacts) now expire sooner** so the account's artifact storage stops filling up (it blocked MK Draw and MK Board builds on 18 Dec): 3 days for builds and screenshots, 7 days for store files (Play bundle, Microsoft Store package). Releases are unaffected; download a store file within 7 days of its run. Old artifacts were deleted by hand the same day.
 - 2026-12-18: **Releasing 1.11.1 everywhere** (Mohamad: "publish the new version everywhere, on play replace the new version with the pending one"): merged to main; App Store (4 platforms), Google Play production (replacing the 1.11.0 release still in review) and Microsoft Store.
@@ -58,7 +60,9 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-18._
 
 - Run the **App Store listing** workflow (IOS, then MAC_OS) after merging the 2026-12-07 listing text fix so App Store Connect gets the new text (it is applied with the next version's metadata).
 - **Passage titles fix** (titles not changing on page turn) needs a new Flutter build: iPhone/iPad, Android, Windows. **Colour coding on Mac, Apple TV and Vision Pro**: built 2026-12-17, to check on the review screenshots; ships with the titles fix as **1.11.1** once 1.11.0 is through review (Mohamad's choice).
-- **1.11.0**: live on the App Store (4 platforms) and the Microsoft Store since 2026-12-18; Google Play still in review. Delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases (certification is done).
+- **1.11.1 in review** on every store (2026-12-18). **Apple TV sound**: Mohamad reports no sound from the recitation on Apple TV; everyayah serves the files correctly; waiting for details (silent while the app is open, or after leaving it).
+- **Next version**: memorisation view (hide words, keep numbers; tap to reveal) and Allah in black, to preview first; feature shortlist from the competitor survey.
+- 1.11.0: live on the App Store (4 platforms) and the Microsoft Store since 2026-12-18. Delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases (certification is done).
 - **Zoom, sync and passage titles** (1.11.0): titles shipped as drafted, still to be reviewed (Mohamad or a scholar); check the App Store and Play privacy answers for sync (end-to-end encrypted, optional) before release.
 - Keys (Mohamad, in App Store Connect): create an **App Manager** API key and put it in `APPSTORE_KEY` / `APPSTORE_KEY_ID`; move the current Admin key to `APPSTORE_ADMIN_KEY` / `APPSTORE_ADMIN_KEY_ID` (only team-invite.yml uses it).
 
