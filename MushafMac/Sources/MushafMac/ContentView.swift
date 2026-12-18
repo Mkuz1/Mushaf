@@ -32,7 +32,7 @@ struct ContentView: View {
                     }
                     // Another device's reading position, just above the dock.
                     .overlay(alignment: .bottom) { SyncedPositionOffer().appLayoutDirection().padding(.bottom, 12) }
-                    // Floating Liquid Glass controls; the page background continues underneath them.
+                    // Floating MK Glass controls; the page background continues underneath them.
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         VStack(spacing: 10) {
                             PageSlider()
