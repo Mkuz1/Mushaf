@@ -19,6 +19,18 @@ struct ReaderView: View {
             .environment(\.layoutDirection, .leftToRight)
             .padding(.horizontal, 28)
             .padding(.vertical, model.fullScreen ? 30 : 18)
+            // Room above the pages for the subjects' key.
+            .padding(.top, model.showSubjects ? 44 : 0)
+        }
+        .overlay(alignment: .top) {
+            if model.showSubjects, let db = model.db {
+                let pages = [model.rightPage] + (model.leftPage.map { [$0] } ?? [])
+                SubjectKeyBar(subjects: Subject.on(pages: pages, ayahs: { db.ayahs(page: $0) }),
+                              surahName: model.surahName, fontSize: 20, fill: TV.surface.opacity(0.94))
+                    .foregroundStyle(TV.onSurface)
+                    .padding(.top, 10)
+                    .allowsHitTesting(false)
+            }
         }
         .overlay {
             if focused {
@@ -144,10 +156,21 @@ struct TVPageView: View {
         let db = model.db
         let recited = model.audio.current.flatMap { db?.highlightRects(for: $0, page: page) } ?? []
         let chosen = model.ayahMode ? (model.selected.flatMap { db?.highlightRects(for: $0, page: page) } ?? []) : []
+        // Each subject's colour (the same as on the iPhone and the Mac), under the other highlights.
+        let subjects: [(Color, [CGRect])] = model.showSubjects
+            ? (db?.ayahs(page: page) ?? []).compactMap { k in
+                Subject.of(k).map { ($0.color, db?.highlightRects(for: k, page: page) ?? []) }
+            }
+            : []
         return Canvas { ctx, size in
             let s = size.width / Quran.pageImageSize.width
             func view(_ r: CGRect) -> CGRect {
                 CGRect(x: r.minX * s, y: r.minY * s, width: r.width * s, height: r.height * s).insetBy(dx: -3, dy: -2)
+            }
+            for (color, rects) in subjects {
+                for r in rects {
+                    ctx.fill(Path(roundedRect: view(r), cornerRadius: 4), with: .color(color.opacity(0.26)))
+                }
             }
             for r in recited {
                 ctx.fill(Path(roundedRect: view(r), cornerRadius: 4), with: .color(TV.recited.opacity(0.42)))

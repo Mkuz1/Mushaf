@@ -46,6 +46,13 @@ struct MushafReader: View {
         .id(pages.first)
         .transition(.push(from: model.turningForward ? .leading : .trailing))
         .background(background)
+        .overlay(alignment: .top) {
+            if model.showSubjects, let db = model.db {
+                SubjectKeyBar(subjects: Subject.on(pages: pages, ayahs: { db.ayahs(page: $0) }),
+                              surahName: model.surahName)
+                    .padding(.top, 6)
+            }
+        }
         .overlay {
             // The original's brightness control: dims the page without touching the app chrome.
             Color.black.opacity((1 - model.brightness) * 0.75).allowsHitTesting(false)
@@ -138,6 +145,8 @@ struct MushafReader: View {
             }
         }
         .padding(16)
+        // Room above the pages for the subjects' key.
+        .padding(.top, model.showSubjects ? 30 : 0)
         .frame(width: size?.width, height: size?.height)
         .offset(x: zoom.pan.width + dragOffset, y: zoom.pan.height)
     }
@@ -267,8 +276,9 @@ struct PageView: View {
                     ctx.fill(Path(roundedRect: toView(r, size).insetBy(dx: -2, dy: -1), cornerRadius: 4), with: .color(color))
                 }
             }
-            for key in db.ayahs(page: page) where model.library.notes[key] != nil {
-                fill(key, .yellow.opacity(0.16))
+            for key in db.ayahs(page: page) {
+                if model.showSubjects, let s = Subject.of(key) { fill(key, s.color.opacity(0.26)) }
+                if model.library.notes[key] != nil { fill(key, .yellow.opacity(0.16)) }
             }
             if model.hovered != model.selected { fill(model.hovered, .primary.opacity(0.06)) }
             fill(model.selected, .accentColor.opacity(0.22))

@@ -33,6 +33,8 @@ targets:
       - path: ../MushafMac/Sources/MushafMac/SyncCore.swift
       - path: ../MushafMac/Sources/MushafMac/SyncService.swift
       - path: ../MushafMac/Sources/MushafMac/SyncWords.swift
+      - path: ../MushafMac/Sources/MushafMac/Subjects.swift
+      - path: ../MushafMac/Sources/MushafMac/SubjectData.swift
     dependencies:
       - sdk: libsqlite3.tbd
     info:

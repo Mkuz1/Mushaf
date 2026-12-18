@@ -89,6 +89,7 @@ private enum Strings {
         "Brightness": ("Luminosité", "السطوع"),
         "Swipe to turn pages": ("Balayer pour tourner les pages", "اسحب لقلب الصفحات"),
         "Swipe to Turn Pages": ("Balayer pour tourner les pages", "اسحب لقلب الصفحات"),
+        "Subjects": ("Thèmes", "المواضيع"),
         "Page Theme": ("Thème des pages", "نمط الصفحات"),
         "Navigate": ("Navigation", "التنقل"),
         "Recitation": ("Récitation", "التلاوة"),

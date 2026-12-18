@@ -96,6 +96,8 @@ struct AppCommands: Commands {
             Toggle(tr("Two-Page Spread"), isOn: Binding(get: { model.dualPage }, set: { model.dualPage = $0 }))
                 .keyboardShortcut("2", modifiers: [.command, .option])
             Toggle(tr("Swipe to Turn Pages"), isOn: Binding(get: { model.swipeEnabled }, set: { model.swipeEnabled = $0 }))
+            Toggle(tr("Subjects"), isOn: Binding(get: { model.showSubjects }, set: { model.showSubjects = $0 }))
+                .keyboardShortcut("k", modifiers: [.command, .option])
             Picker(tr("Page Theme"), selection: Binding(get: { model.theme }, set: { model.theme = $0 })) {
                 ForEach(PageTheme.allCases) { Text(tr($0.rawValue)).tag($0) }
             }

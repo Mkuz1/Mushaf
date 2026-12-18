@@ -133,6 +133,11 @@ struct ContentView: View {
                 Image(systemName: "book.pages")
             }
             .help(tr("Two-page spread"))
+            // As on the iPhone: a palette that colours each subject or story on the page.
+            Toggle(isOn: Binding(get: { model.showSubjects }, set: { model.showSubjects = $0 })) {
+                Image(systemName: model.showSubjects ? "paintpalette.fill" : "paintpalette")
+            }
+            .help(tr("Subjects"))
             DisplayButton()
             Menu {
                 ForEach(AppLanguage.allCases) { lang in
@@ -224,6 +229,7 @@ private struct DisplayButton: View {
                         }
                     }
                     Toggle(tr("Swipe to turn pages"), isOn: $model.swipeEnabled)
+                    Toggle(tr("Subjects"), isOn: $model.showSubjects)
                     LabeledContent(tr("Pages")) {
                         if model.pageStore.isInstalled {
                             HStack {

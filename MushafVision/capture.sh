@@ -67,5 +67,9 @@ for lang in en ar; do
   for screen in settings recitation; do
     shot "$CHECK/$lang-$screen.png" 30 -language $lang -tvHelpSeen YES -screen $screen -page 2 -tvTheme Coloured
   done
+  # Subject colours with their titles above the pages, on two spreads and at night.
+  shot "$CHECK/$lang-subjects-293.png" 35 -language $lang -tvHelpSeen YES -dualPage YES -subjects YES -screen reader -page 293 -tvTheme Coloured
+  shot "$CHECK/$lang-subjects-300.png" 35 -language $lang -tvHelpSeen YES -dualPage YES -subjects YES -screen reader -page 300 -tvTheme Coloured
+  shot "$CHECK/$lang-subjects-night.png" 35 -language $lang -tvHelpSeen YES -dualPage YES -subjects YES -screen reader -page 50 -tvTheme Night
 done
 limit 30 xcrun simctl terminate "$UDID" $ID 2>/dev/null
