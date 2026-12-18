@@ -41,7 +41,7 @@ class MemoriseButton extends StatelessWidget {
         return [
           check(tr('Hide the words'), m.hideWords, () => m.setHideWords(!m.hideWords)),
           check(tr('First-word hint'), m.hintFirstWord, () => m.update(() => m.hintFirstWord = !m.hintFirstWord)),
-          check(tr('Mark mistakes'), m.markMistakes, () => m.update(() => m.markMistakes = !m.markMistakes)),
+          if (!onTelevision) check(tr('Mark mistakes'), m.markMistakes, () => m.update(() => m.markMistakes = !m.markMistakes)),
           check(
             tr('Dim the other verses while reciting'),
             m.dimOthers,
@@ -52,7 +52,7 @@ class MemoriseButton extends StatelessWidget {
           item(tr('My memorisation'), Icons.grid_view, () => showMemorisationMap(context)),
           item(tr('Khatmah plan'), Icons.event_available, () => showKhatmah(context)),
           item(tr('Self-test'), Icons.quiz_outlined, () => showSelfTest(context)),
-          item(tr('Record and compare'), Icons.mic_none, () => showRecordCompare(context)),
+          if (canRecord) item(tr('Record and compare'), Icons.mic_none, () => showRecordCompare(context)),
           item(tr('Similar verses'), Icons.compare_arrows, () => showSimilarVerses(context)),
         ];
       },
@@ -84,6 +84,7 @@ Future<void> showMemoriseSheet(BuildContext context) => _sheet(context, (context
           value: m.hintFirstWord,
           onChanged: (v) => m.update(() => m.hintFirstWord = v),
         ),
+        if (!onTelevision)
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(tr('Mark mistakes')),
@@ -107,7 +108,7 @@ Future<void> showMemoriseSheet(BuildContext context) => _sheet(context, (context
           ('My memorisation', Icons.grid_view, showMemorisationMap),
           ('Khatmah plan', Icons.event_available, showKhatmah),
           ('Self-test', Icons.quiz_outlined, showSelfTest),
-          ('Record and compare', Icons.mic_none, showRecordCompare),
+          if (canRecord) ('Record and compare', Icons.mic_none, showRecordCompare),
           ('Similar verses', Icons.compare_arrows, showSimilarVerses),
         ])
           ListTile(
@@ -163,6 +164,7 @@ class MemoriseBar extends StatelessWidget {
               chip(tr('Reveal all'), Icons.visibility_outlined, () => m.revealAll(true)),
               chip(tr('Hide all'), Icons.visibility_off_outlined, () => m.revealAll(false)),
             ],
+            if (!onTelevision)
             chip(
               tr('Mistakes'),
               Icons.edit_outlined,
@@ -608,6 +610,10 @@ class _SelfTestState extends State<_SelfTest> {
 }
 
 // MARK: Record and compare
+
+/// On a TV (Android TV, as the Android app notes at start): no recording, and no marking words, which needs pointing.
+bool get onTelevision => model.prefs.getBool('television') ?? false;
+bool get canRecord => !onTelevision;
 
 Future<void> showRecordCompare(BuildContext context) {
   final key = model.selected ?? model.firstAyah(model.page) ?? const AyahKey(1, 1);

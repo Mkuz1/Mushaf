@@ -198,6 +198,17 @@ class MemoriseState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The next hidden word in reading order on the pages in view (a TV remote's OK button). Wraps to hidden.
+  void revealNextInView() {
+    final db = model.db;
+    if (db == null) return;
+    final ayahs = [for (final p in model.visiblePages()) ...db.ayahs(p)];
+    for (final k in ayahs) {
+      if ((revealed[k] ?? 0) < db.glyphTotal(k) - 1) return revealNext(k);
+    }
+    revealAll(false);
+  }
+
   void revealAll(bool on) {
     final db = model.db;
     if (db == null) return;

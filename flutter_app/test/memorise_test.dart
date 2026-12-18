@@ -47,9 +47,15 @@ void main() {
     }
   }
 
-  Future<void> pump(WidgetTester tester, String language) async {
-    SharedPreferences.setMockInitialValues(
-        {'pagesChoiceMade': true, 'lastPage': 2, 'theme': 'classic', 'dualPage': false, 'kahfAsked': true});
+  Future<void> pump(WidgetTester tester, String language, {bool television = false}) async {
+    SharedPreferences.setMockInitialValues({
+      'pagesChoiceMade': true,
+      'lastPage': 2,
+      'theme': 'classic',
+      'dualPage': false,
+      'kahfAsked': true,
+      if (television) 'television': true,
+    });
     final prefs = await SharedPreferences.getInstance();
     Localizer.init(prefs, Locale(language));
     model = AppModel(prefs)..showDedication = false;
@@ -220,6 +226,28 @@ void main() {
     await tester.pump();
     expect(memorise.tajweed, isFalse);
     expect(find.byType(TajweedLayer), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('no recording on a TV', (tester) async {
+    await pump(tester, 'en');
+    await openMemorise(tester);
+    expect(find.text(tr('Record and compare')), findsOneWidget);
+    await closeSheet(tester);
+    await finish(tester);
+    await pump(tester, 'en', television: true);
+    await openMemorise(tester);
+    expect(find.text(tr('Similar verses')), findsOneWidget);
+    expect(find.text(tr('Record and compare')), findsNothing);
+    expect(find.text(tr('Mark mistakes')), findsNothing);
+    await closeSheet(tester);
+    // The remote's OK shows the next hidden word.
+    memorise.setHideWords(true);
+    await tester.pump();
+    model.select(null);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump();
+    expect(memorise.revealed.values.fold(0, (a, b) => a + b), 1);
     await finish(tester);
   });
 

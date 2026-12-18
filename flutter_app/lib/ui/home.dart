@@ -13,6 +13,7 @@ import 'common.dart';
 import 'dedication.dart';
 import 'dock.dart';
 import 'inspector.dart';
+import 'memorise.dart';
 import 'memorise_screens.dart';
 import 'reader.dart';
 import 'settings.dart';
@@ -152,7 +153,10 @@ class _HomeState extends State<Home> {
     final list = model.mode == ReadingMode.text ? _textMode.currentState : null;
     if (_isOk(key)) {
       if (event is! KeyDownEvent) return KeyEventResult.handled;
-      if (ayah != null) {
+      if (memorise.hideWords && list == null && ayah == null) {
+        // Hiding the words: OK shows the next word, as a tap does.
+        memorise.revealNextInView();
+      } else if (ayah != null) {
         _ayahMenu(ayah);
       } else {
         // Start from the ayah already highlighted here (where reading resumed), else the first in view.

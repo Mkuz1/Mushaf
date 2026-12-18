@@ -1,6 +1,8 @@
 package com.mkoussa.quran_reader_hd
 
+import android.app.UiModeManager
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
@@ -9,10 +11,19 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         migrateMushafData()
+        noteTelevision()
         // Draw behind the status and navigation bars on every Android version, as Android 15 does for apps
         // targeting SDK 35; the Flutter UI already keeps clear of them with the system insets (SafeArea).
         WindowCompat.enableEdgeToEdge(window)
         super.onCreate(savedInstanceState)
+    }
+
+    /** Tells the Flutter app (its shared preferences, read at start) whether this is a TV: no recording there. */
+    private fun noteTelevision() {
+        val tv = (getSystemService(Context.UI_MODE_SERVICE) as UiModeManager).currentModeType ==
+            Configuration.UI_MODE_TYPE_TELEVISION
+        getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE).edit()
+            .putBoolean("flutter.television", tv).apply()
     }
 
     /**

@@ -97,6 +97,7 @@ void main() {
       'language': language,
       'theme': _night ? 'night' : 'coloured',
       'subjects': false,
+      if (const bool.fromEnvironment('TV')) 'television': true,
       'dualPage': _size.width > _size.height && _page <= 2,
       'kahfAsked': true,
     });
@@ -173,6 +174,11 @@ void main() {
     }
 
     if (_page > 2) {
+      await shot('$_name-$language-00-allah-red');
+      m.update(() => m.allahBlack = true);
+      await tester.pump();
+      await shot('$_name-$language-00-allah-black');
+      m.update(() => m.allahBlack = false);
       for (final pg in model.visiblePages()) {
         await tester.runAsync(() => model.tajweed.ensure(pg));
       }

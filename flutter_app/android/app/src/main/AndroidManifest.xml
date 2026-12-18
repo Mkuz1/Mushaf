@@ -8,6 +8,8 @@
     <!-- Android TV: Mushaf is also listed for TV; neither leanback nor a touchscreen is required. -->
     <uses-feature android:name="android.software.leanback" android:required="false"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <!-- Record and compare uses the microphone where there is one; TVs without one must still get the app. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
