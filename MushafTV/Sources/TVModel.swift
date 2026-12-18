@@ -46,6 +46,11 @@ final class TVModel {
     let audio = AudioController()
     let text = TextLibrary()
     let words = PageWords()
+    /// Memorisation: hidden words, dimming, surahs memorised, khatmah (Memorise.swift); no microphone on Apple TV.
+    let memo = Memorise()
+    #if !os(tvOS)
+    let recorder = RecitationRecorder()
+    #endif
     /// Sync between devices (off until a code is set).
     let sync = SyncService()
     @ObservationIgnored private var syncTarget: TVSyncTarget?
@@ -279,6 +284,12 @@ final class TVModel {
     /// shows its options; a pinch beside the text ends the selection.
     func tapAyah(page p: Int, at point: CGPoint) {
         guard let db else { return }
+        #if !os(tvOS)
+        if memo.markMistakes {
+            if let word = db.word(at: point, page: p) { memo.toggleMistake(word) }
+            return
+        }
+        #endif
         let glyphs = db.glyphs(page: p)
         let hit = glyphs.first { $0.rect.insetBy(dx: -6, dy: -10).contains(point) }
             ?? glyphs.filter { abs($0.rect.midY - point.y) < $0.rect.height }   // same line, nearest word
@@ -287,9 +298,20 @@ final class TVModel {
             endAyahMode()
             return
         }
+        // Hiding words: a pinch on a verse reveals its next word.
+        if memo.hideWords {
+            memo.revealNext(key, db: db)
+            return
+        }
         selected = key
         ayahMode = true
         if showPanel { ensurePanelTexts() } else { ayahActions = true }
+    }
+
+    /// The remote's click while words are hidden: the next hidden word on the pages in view.
+    func revealNextWord() {
+        guard let db else { return }
+        memo.revealNextInView(visiblePages.flatMap { db.ayahs(page: $0) }, db: db)
     }
 
     func moveSelection(forward: Bool) {

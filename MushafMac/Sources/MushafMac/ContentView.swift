@@ -74,6 +74,12 @@ struct ContentView: View {
         .sheet(isPresented: Binding(get: { model.showHelp }, set: { model.showHelp = $0 })) { HelpView().appLayoutDirection() }
         .sheet(isPresented: Binding(get: { model.showPagesChoice }, set: { model.showPagesChoice = $0 })) { PagesChoiceView() }
         .sheet(isPresented: $model.showSync) { SyncSheet().appLayoutDirection() }
+        .sheet(isPresented: $model.showMemorise) {
+            MemoriseScreen(memo: model.memo, surahName: { model.surahName($0) }, startPage: { model.startPage(sura: $0) },
+                           go: { model.go(to: $0) }, close: { model.showMemorise = false })
+                .frame(minWidth: 520, minHeight: 600)
+                .appLayoutDirection()
+        }
         .sheet(isPresented: Binding(get: { model.shareCardKey != nil }, set: { if !$0 { model.shareCardKey = nil } })) {
             if let key = model.shareCardKey { ShareCardSheet(key: key).appLayoutDirection() }
         }
@@ -138,6 +144,7 @@ struct ContentView: View {
                 Image(systemName: model.showSubjects ? "paintpalette.fill" : "paintpalette")
             }
             .help(tr("Subjects"))
+            MemoriseMenu()
             DisplayButton()
             Menu {
                 ForEach(AppLanguage.allCases) { lang in
@@ -154,6 +161,58 @@ struct ContentView: View {
             Button { model.showInspector.toggle() } label: { Image(systemName: "sidebar.right") }
                 .help(tr("Translation, tafsir and notes"))
         }
+    }
+}
+
+/// Memorisation, in the toolbar: hide the words (numbers kept), hints, dimming, mistakes, record and compare,
+/// and the surahs and khatmah screen.
+private struct MemoriseMenu: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let memo = model.memo
+        Menu {
+            MemoriseCommands()
+        } label: {
+            Image(systemName: memo.hideWords ? "eye.slash.fill" : "brain.head.profile")
+        }
+        .help(tr("Memorisation"))
+        .disabled(model.mode != .mushaf)
+    }
+}
+
+/// The memorisation items, in the toolbar menu and the Memorise menu of the menu bar.
+struct MemoriseCommands: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var memo = model.memo
+        let ayahs = model.visiblePages.flatMap { model.db?.ayahs(page: $0) ?? [] }
+        Toggle(tr("Hide the words"), isOn: $memo.hideWords)
+            .keyboardShortcut("h", modifiers: [.command, .shift])
+        Group {
+            Button(tr("Reveal the next word")) { if let db = model.db { memo.revealNextInView(ayahs, db: db) } }
+                .keyboardShortcut(.return, modifiers: [.command])
+            Button(tr("Show the whole page")) { if let db = model.db { memo.revealAll(true, ayahs: ayahs, db: db) } }
+            Button(tr("Hide them all again")) { if let db = model.db { memo.revealAll(false, ayahs: ayahs, db: db) } }
+            Toggle(tr("First word as a hint"), isOn: $memo.hintFirstWord)
+        }
+        .disabled(!memo.hideWords)
+        Divider()
+        Toggle(tr("Dim the other verses while reciting"), isOn: $memo.dimOthers)
+        Toggle(tr("Mark mistakes"), isOn: $memo.markMistakes)
+        Button(tr("Clear the mistakes on these pages")) { memo.clearMistakes(ayahs: ayahs) }
+            .disabled(!ayahs.contains { k in memo.mistakes.contains { $0.key == k } })
+        Divider()
+        let rec = model.recorder
+        Button(rec.recording ? tr("Stop recording") : tr("Record my recitation")) { Task { await rec.toggleRecording() } }
+        Button(tr("Compare with the reciter")) {
+            let from = model.selected ?? ayahs.first
+            rec.play { if let from { model.audio.play(from: from) } }
+        }
+        .disabled(!rec.hasRecording || rec.recording)
+        Divider()
+        Button(tr("Surahs Memorised and Khatmah…")) { model.showMemorise = true }
     }
 }
 
@@ -230,6 +289,8 @@ private struct DisplayButton: View {
                     }
                     Toggle(tr("Swipe to turn pages"), isOn: $model.swipeEnabled)
                     Toggle(tr("Subjects"), isOn: $model.showSubjects)
+                    Toggle(tr("The name of Allah in black"), isOn: Bindable(model.memo).allahBlack)
+                        .disabled(model.theme != .coloured)
                     LabeledContent(tr("Pages")) {
                         if model.pageStore.isInstalled {
                             HStack {

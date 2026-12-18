@@ -83,6 +83,7 @@ struct SettingsSheet: View {
                     }
                     Toggle(t("Two pages side by side"), isOn: $model.dualPage)
                     Toggle(t("Colour each subject"), isOn: $model.showSubjects)
+                    Toggle(tr("The name of Allah in black"), isOn: Bindable(model.memo).allahBlack)
                 }
                 Section {
                     Picker(t("Translation"), selection: $model.translationID) {
@@ -214,6 +215,55 @@ struct GoldButtonStyle: ButtonStyle {
                 .scaleEffect(focused ? 1.08 : 1)
                 .shadow(color: .black.opacity(focused ? 0.5 : 0.2), radius: focused ? 16 : 6, y: 6)
                 .animation(.easeOut(duration: 0.15), value: focused)
+        }
+    }
+}
+
+/// Memorisation: hide the words (the remote's click reveals the next one), hints, dimming, and on Vision Pro
+/// mistakes and record and compare; then the surahs memorised and the khatmah plan (MemoriseScreen).
+struct MemoriseSheet: View {
+    @Environment(TVModel.self) private var model
+    let close: () -> Void
+
+    var body: some View {
+        @Bindable var memo = model.memo
+        let ayahs = model.visiblePages.flatMap { model.db?.ayahs(page: $0) ?? [] }
+        MemoriseScreen(memo: memo, surahName: { model.surahName($0) }, startPage: { model.startPage(sura: $0) },
+                       go: { model.mode = .mushaf; model.go(to: $0) }, close: close) {
+            Section {
+                Toggle(tr("Hide the words"), isOn: $memo.hideWords)
+                if memo.hideWords {
+                    Toggle(tr("First word as a hint"), isOn: $memo.hintFirstWord)
+                    Button(tr("Show the whole page")) {
+                        if let db = model.db { memo.revealAll(true, ayahs: ayahs, db: db) }
+                        close()
+                    }
+                    Button(tr("Hide them all again")) {
+                        if let db = model.db { memo.revealAll(false, ayahs: ayahs, db: db) }
+                        close()
+                    }
+                }
+                Toggle(tr("Dim the other verses while reciting"), isOn: $memo.dimOthers)
+                Toggle(tr("The name of Allah in black"), isOn: $memo.allahBlack)
+            }
+            #if !os(tvOS)
+            Section {
+                Toggle(tr("Mark mistakes"), isOn: $memo.markMistakes)
+                if ayahs.contains(where: { k in memo.mistakes.contains { $0.key == k } }) {
+                    Button(tr("Clear the mistakes on these pages")) { memo.clearMistakes(ayahs: ayahs) }
+                }
+                let rec = model.recorder
+                Button(rec.recording ? tr("Stop recording") : tr("Record my recitation")) {
+                    Task { await rec.toggleRecording() }
+                }
+                Button(tr("Compare with the reciter")) {
+                    let from = model.selected ?? ayahs.first
+                    rec.play { if let from { model.audio.play(from: from) } }
+                    close()
+                }
+                .disabled(!rec.hasRecording || rec.recording)
+            }
+            #endif
         }
     }
 }

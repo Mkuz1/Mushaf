@@ -105,6 +105,9 @@ struct AppCommands: Commands {
                 ForEach(ReadingMode.allCases) { Text(tr($0.rawValue)).tag($0) }
             }
         }
+        CommandMenu(tr("Memorise")) {
+            MemoriseCommands().environment(model)
+        }
         CommandMenu(tr("Recitation")) {
             Button(model.audio.isPlaying ? "Pause" : "Play") { AudioBar.playPause(model) }
                 .keyboardShortcut("p", modifiers: [.command, .option])

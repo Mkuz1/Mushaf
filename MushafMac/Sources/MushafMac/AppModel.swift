@@ -52,6 +52,10 @@ final class AppModel {
     let reminder = FridayReminder()
     /// Pinch to zoom in the reader.
     let zoom = ReaderZoom()
+    /// Memorisation: hidden words, dimming, mistakes, surahs memorised, khatmah (Memorise.swift).
+    let memo = Memorise()
+    let recorder = RecitationRecorder()
+    var showMemorise = false
     /// Sync between devices (off until a code is set).
     let sync = SyncService()
     @ObservationIgnored private var syncTarget: AppSyncTarget?
@@ -413,6 +417,23 @@ final class AppModel {
                 showText(parts.first == "tafsir" ? .tafsir : .translation, for: key)
             }
         case "sync": showSync = true
+        case "memorise":
+            // mushaf://memorise/hide|reveal/<n>|hint|dim|mistake/<s>/<a>/<w>|screen|show: for the review shots.
+            let rest = Array(parts.dropFirst())
+            let ayahs = visiblePages.flatMap { db?.ayahs(page: $0) ?? [] }
+            switch rest.first {
+            case "hide": memo.hideWords = true
+            case "show": memo.hideWords = false
+            case "reveal":
+                if let db { for _ in 0..<(rest.dropFirst().first.flatMap(Int.init) ?? 1) { memo.revealNextInView(ayahs, db: db) } }
+            case "hint": memo.hintFirstWord = true
+            case "dim": memo.dimOthers = true
+            case "mistake":
+                let n = rest.dropFirst().compactMap(Int.init)
+                if n.count == 3 { memo.mistakes.insert(WordRef(key: AyahKey(n[0], n[1]), position: n[2])) }
+            case "screen": showMemorise = true
+            default: break
+            }
         case "zoom": if let z = parts.dropFirst().first.flatMap(Double.init) { mode = .mushaf; zoom.zoom(to: z) }
         case "page": if let p = parts.dropFirst().first.flatMap(Int.init) { go(to: p) }
         case "surah": if let n = parts.dropFirst().first.flatMap(Int.init), (1...114).contains(n) { go(to: startPage(sura: n)) }
