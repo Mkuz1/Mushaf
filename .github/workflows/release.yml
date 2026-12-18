@@ -107,11 +107,12 @@ jobs:
         with:
           name: android
           path: dist/
+          retention-days: 3
       - uses: actions/upload-artifact@v4
         with:
           name: play-bundle
           path: bundle/
-          retention-days: 90
+          retention-days: 7
 
   windows:
     needs: version
@@ -152,6 +153,7 @@ jobs:
         with:
           name: windows
           path: dist/
+          retention-days: 3
 
   # After the iPhone build rather than beside it: queued next to it, the second macOS job has been
   # cancelled before a runner was free.
@@ -180,6 +182,7 @@ jobs:
         with:
           name: macos
           path: dist/
+          retention-days: 3
 
   # The Flutter app for iPhone and iPad. Unsigned: SideStore, AltStore or Xcode sign it with
   # the user's own Apple ID when installing (see ios-assets/SIDELOAD.md).
@@ -217,6 +220,7 @@ jobs:
         with:
           name: ios
           path: dist/
+          retention-days: 3
 
   # Android and Windows are required; the macOS and iPhone builds (macOS runners, which can be
   # unavailable when the account's macOS minutes run out) go in when they built, and the notes

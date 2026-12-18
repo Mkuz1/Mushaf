@@ -52,6 +52,7 @@ jobs:
         with:
           name: iphone-duo
           path: ${{ runner.temp }}/duo/
+          retention-days: 3
       - name: Push to the duo-screenshots branch
         if: always()
         run: |
