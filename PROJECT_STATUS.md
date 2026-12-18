@@ -18,6 +18,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-17._
 
 ## Recent changes
 
+- 2026-12-18: Microsoft Store state checked (`[store-check]` commit touching `store/winstore/CHECK`) for 1.11.0's certification.
 - 2026-12-18: **1.11.0 approved and live on the App Store** on iPhone/iPad (build 33), Mac (3), Apple TV (11) and Vision Pro (7), per `store-status.yml`.
 - 2026-12-18: **Store status check** (`store-status.yml`, `ios-assets/appstore_status.py`): prints each Apple platform's newest versions and their review state, and the latest review submissions. Reads only. Google Play's API doesn't report review state: that is in the Play Console (Publishing overview).
 - 2026-12-17: **Version 1.11.1 (build 34) prepared**: App Store "What's New" (colour coding on Mac, Apple TV and Vision Pro; the titles fix) and Play notes (the titles fix), EN/FR/AR.
