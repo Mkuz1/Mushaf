@@ -53,7 +53,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-17._
 
 - Run the **App Store listing** workflow (IOS, then MAC_OS) after merging the 2026-12-07 listing text fix so App Store Connect gets the new text (it is applied with the next version's metadata).
 - **Passage titles fix** (titles not changing on page turn) needs a new Flutter build: iPhone/iPad, Android, Windows. **Colour coding on Mac, Apple TV and Vision Pro**: built 2026-12-17, to check on the review screenshots; ships with the titles fix as **1.11.1** once 1.11.0 is through review (Mohamad's choice).
-- **1.11.0**: live on the App Store (4 platforms) and the Microsoft Store since 2026-12-18; Google Play still in review. Delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases (certification is done). After Microsoft certification, delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases.
+- **1.11.0**: live on the App Store (4 platforms) and the Microsoft Store since 2026-12-18; Google Play still in review. Delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases (certification is done).
 - **Zoom, sync and passage titles** (1.11.0): titles shipped as drafted, still to be reviewed (Mohamad or a scholar); check the App Store and Play privacy answers for sync (end-to-end encrypted, optional) before release.
 - Keys (Mohamad, in App Store Connect): create an **App Manager** API key and put it in `APPSTORE_KEY` / `APPSTORE_KEY_ID`; move the current Admin key to `APPSTORE_ADMIN_KEY` / `APPSTORE_ADMIN_KEY_ID` (only team-invite.yml uses it).
 
