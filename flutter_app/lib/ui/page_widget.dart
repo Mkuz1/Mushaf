@@ -11,6 +11,7 @@ import '../data/page_store.dart';
 import '../data/page_words.dart';
 import 'ayah_menu.dart';
 import 'common.dart';
+import 'memorise.dart';
 
 final Map<int, Future<File>> _pageFutures = {};
 
@@ -22,9 +23,12 @@ Future<File> _loadPage(int page) {
   final existing = _pageFutures[page];
   if (existing != null) return existing;
   final f = _pageFutures[page] = pageFile(page);
-  f.then((_) {}, onError: (_) {
-    _pageFutures.remove(page);
-  });
+  f.then(
+    (_) {},
+    onError: (_) {
+      _pageFutures.remove(page);
+    },
+  );
   return f;
 }
 
@@ -77,16 +81,23 @@ class _MushafPageState extends State<MushafPage> {
       builder: (context, snap) {
         if (snap.hasError) {
           return Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              // On the desk, which follows the device's light or dark setting rather than the app's menus.
-              Text('${snap.error}',
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // On the desk, which follows the device's light or dark setting rather than the app's menus.
+                Text(
+                  '${snap.error}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: MediaQuery.platformBrightnessOf(context) == Brightness.dark ? Colors.white70 : Colors.black87),
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              FilledButton.tonal(
-                  onPressed: () => setState(() => _file = _loadPage(page)), child: Text(tr('Retry'))),
-            ]),
+                    color: MediaQuery.platformBrightnessOf(context) == Brightness.dark
+                        ? Colors.white70
+                        : Colors.black87,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                FilledButton.tonal(onPressed: () => setState(() => _file = _loadPage(page)), child: Text(tr('Retry'))),
+              ],
+            ),
           );
         }
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
@@ -108,30 +119,55 @@ class _MushafPageState extends State<MushafPage> {
     // averaged the page into a flat grey.
     // Zoomed in, the page is decoded at its full size, as sharp as the source image allows.
     final zoomed = PageZoom.of(context);
-    Widget image(Color? tint, double width) => Image.file(file,
-        cacheWidth: zoomed
-            ? Quran.pageWidth.toInt()
-            : ((width * pixelRatio / 128).ceil() * 128).clamp(128, Quran.pageWidth.toInt()),
-        fit: BoxFit.fill,
-        filterQuality: FilterQuality.low,
-        gaplessPlayback: true,
-        color: tint,
-        colorBlendMode: tint == null ? null : BlendMode.srcIn);
+    Widget image(Color? tint, double width) => Image.file(
+      file,
+      cacheWidth: zoomed
+          ? Quran.pageWidth.toInt()
+          : ((width * pixelRatio / 128).ceil() * 128).clamp(128, Quran.pageWidth.toInt()),
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.low,
+      gaplessPlayback: true,
+      color: tint,
+      colorBlendMode: tint == null ? null : BlendMode.srcIn,
+    );
 
     final content = AspectRatio(
       aspectRatio: Quran.pageWidth / Quran.pageHeight,
-      child: LayoutBuilder(builder: (context, c) {
-        final scale = c.maxWidth / Quran.pageWidth;
-        final refs = coloured ? model.words.allahWords[page] : null;
-        return Stack(fit: StackFit.expand, children: [
-          image(dark ? Colors.white.withValues(alpha: 0.9) : null, c.maxWidth),
-          if (refs != null && refs.isNotEmpty)
-            ClipPath(clipper: _RectsClipper(_allahRects(refs), scale), child: image(AppColors.allahRed, c.maxWidth)),
-          CustomPaint(painter: _HighlightPainter(page, scale, _hovered)),
-          _gestures(context, scale),
-          ..._noteTabs(scale, c.maxWidth),
-        ]);
-      }),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final scale = c.maxWidth / Quran.pageWidth;
+          final refs = coloured ? model.words.allahWords[page] : null;
+          final db = model.db;
+          final hidden = memorise.hideWords && db != null ? HiddenLayers(db, page) : null;
+          final ink = dark ? Colors.white.withValues(alpha: 0.9) : null;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              image(dark ? Colors.white.withValues(alpha: 0.9) : null, c.maxWidth),
+              if (refs != null && refs.isNotEmpty && !memorise.allahBlack)
+                ClipPath(
+                  clipper: _RectsClipper(_allahRects(refs), scale),
+                  child: image(AppColors.allahRed, c.maxWidth),
+                ),
+              CustomPaint(painter: _HighlightPainter(page, scale, _hovered)),
+              if (hidden != null) ...[
+                CustomPaint(
+                  painter: HidePainter(hidden, scale, paperColour(context), dark ? Colors.white : Colors.black),
+                ),
+                ClipPath(clipper: _RectsClipper(hidden.shown, scale), child: image(ink, c.maxWidth)),
+                if (hidden.hints.isNotEmpty)
+                  Opacity(
+                    opacity: 0.25,
+                    child: ClipPath(clipper: _RectsClipper(hidden.hints, scale), child: image(ink, c.maxWidth)),
+                  ),
+              ],
+              if (MarksPainter.active()) CustomPaint(painter: MarksPainter(page, scale, paperColour(context))),
+              _gestures(context, scale),
+              ..._noteTabs(scale, c.maxWidth),
+            ],
+          );
+        },
+      ),
     );
 
     final framed = coloured
@@ -148,15 +184,18 @@ class _MushafPageState extends State<MushafPage> {
         : content;
 
     // Sized to the page itself, so a spread can set its two pages against the spine.
-    return Stack(clipBehavior: Clip.none, children: [
-      framed,
-      Positioned(
-        top: 0,
-        left: widget.outerEdgeIsRight ? null : 18,
-        right: widget.outerEdgeIsRight ? 18 : null,
-        child: _Tassel(page: page),
-      ),
-    ]);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        framed,
+        Positioned(
+          top: 0,
+          left: widget.outerEdgeIsRight ? null : 18,
+          right: widget.outerEdgeIsRight ? 18 : null,
+          child: _Tassel(page: page),
+        ),
+      ],
+    );
   }
 
   Map<AyahKey, int> _glyphCounts() {
@@ -166,9 +205,9 @@ class _MushafPageState extends State<MushafPage> {
   }
 
   List<Rect> _allahRects(Set<WordRef> refs) => [
-        for (final g in model.db?.glyphs(page) ?? const <Glyph>[])
-          if (refs.contains(WordRef(g.key, g.position))) g.rect.inflate(2),
-      ];
+    for (final g in model.db?.glyphs(page) ?? const <Glyph>[])
+      if (refs.contains(WordRef(g.key, g.position))) g.rect.inflate(2),
+  ];
 
   AyahKey? _hit(Offset local, double scale) => model.db?.ayahAt(local / scale, page);
 
@@ -295,18 +334,22 @@ class _NoteTab extends StatelessWidget {
         borderRadius: BorderRadius.circular(3),
         boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 1, offset: Offset(0, 1))],
       ),
-      child: Stack(clipBehavior: Clip.none, children: [
-        const Center(child: Icon(Icons.sticky_note_2_outlined, size: 14, color: Colors.black87)),
-        if (keys.length > 1)
-          Positioned(
-            right: -6,
-            top: -6,
-            child: CircleAvatar(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Center(child: Icon(Icons.sticky_note_2_outlined, size: 14, color: Colors.black87)),
+          if (keys.length > 1)
+            Positioned(
+              right: -6,
+              top: -6,
+              child: CircleAvatar(
                 radius: 7,
                 backgroundColor: Colors.red,
-                child: Text('${keys.length}', style: const TextStyle(fontSize: 8, color: Colors.white))),
-          ),
-      ]),
+                child: Text('${keys.length}', style: const TextStyle(fontSize: 8, color: Colors.white)),
+              ),
+            ),
+        ],
+      ),
     );
     if (keys.length == 1) {
       return Tooltip(
@@ -320,10 +363,7 @@ class _NoteTab extends StatelessWidget {
       onSelected: (k) => model.showText(InspectorTab.note, k),
       itemBuilder: (_) => [
         for (final k in keys)
-          PopupMenuItem(
-            value: k,
-            child: Text('$k — ${(model.library.notes[k]?.text ?? '').characters.take(40)}'),
-          ),
+          PopupMenuItem(value: k, child: Text('$k — ${(model.library.notes[k]?.text ?? '').characters.take(40)}')),
       ],
       child: icon,
     );
@@ -370,17 +410,18 @@ class _RibbonPainter extends CustomPainter {
     if (marked) {
       canvas.drawShadow(path, Colors.black, 2, false);
       canvas.drawPath(
-          path,
-          Paint()
-            ..shader = const LinearGradient(colors: [Color(0xFFB31A1F), Color(0xFF850D14)])
-                .createShader(Offset.zero & s));
+        path,
+        Paint()
+          ..shader = const LinearGradient(colors: [Color(0xFFB31A1F), Color(0xFF850D14)]).createShader(Offset.zero & s),
+      );
     } else {
       canvas.drawPath(path, Paint()..color = Colors.grey.withValues(alpha: 0.18));
       canvas.drawPath(
-          path,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..color = Colors.grey.withValues(alpha: 0.5));
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = Colors.grey.withValues(alpha: 0.5),
+      );
     }
   }
 
