@@ -31,7 +31,7 @@ struct AudioBar: View {
     }
 
     var body: some View {
-        // Liquid Glass dock. Its minimum width must be small and constant: the split view re-lays out whenever
+        // MK Glass dock. Its minimum width must be small and constant: the split view re-lays out whenever
         // a child's minimum size changes, and on macOS 26 a growing or flip-flopping minimum (ViewThatFits,
         // fixed-width labels) loops until AppKit aborts. Only the buttons are fixed; every text truncates.
         GlassEffectContainer(spacing: 12) {
