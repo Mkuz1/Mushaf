@@ -52,6 +52,10 @@ jobs:
           publish=false
           if ! gh release view "v$name" >/dev/null 2>&1; then
             if [ "$GITHUB_EVENT_NAME" != push ] || [ "$GITHUB_REF" = refs/heads/main ] || [[ "$GITHUB_REF" == refs/tags/* ]]; then publish=true; fi
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] \
+              && ! gh release view "v$name" --json assets --jq '.assets[].name' | grep -q -- '-Setup\.exe$'; then
+            # Run by hand on a release an earlier run published without every build: fill it in.
+            publish=true
           fi
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
 
@@ -263,8 +267,12 @@ jobs:
           if [ -n "$missing" ]; then
             sed -i "s|^### Install\$|### Install\n_No new $missing build in this release: those apps stay on the previous version for now._\n|" "$RUNNER_TEMP/notes.md"
           fi
-          gh release create "v$V" dist/* --target "$GITHUB_SHA" --latest \
-            --title "Mushaf — Madinah Quran $V" --notes-file "$RUNNER_TEMP/notes.md"
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" dist/* --clobber
+          else
+            gh release create "v$V" dist/* --target "$GITHUB_SHA" --latest \
+              --title "Mushaf — Madinah Quran $V" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
       - name: Publish to the public releases repo
         env:
           RELEASES_TOKEN: ${{ secrets.MUSHAF_RELEASES_TOKEN }}
@@ -291,8 +299,12 @@ jobs:
           sed -e '/\.aab/d' -e "s/Mushaf-$V-Setup\.exe/Mushaf-Windows-Setup.exe/g" -e "s/Mushaf-$V\.apk/Mushaf-Android.apk/g" \
               -e "s/Mushaf-$V\.dmg/Mushaf-macOS.dmg/g" -e "s/Mushaf-$V-Windows-Portable/Mushaf-Windows-Portable/g" \
               -e "s/Mushaf-$V-iOS\.ipa/Mushaf-iOS.ipa/g" "$RUNNER_TEMP/notes.md" > "$RUNNER_TEMP/public-notes.md"
-          GH_TOKEN="$RELEASES_TOKEN" gh release create "v$V" pub/* \
-            --repo Mkuz1/Mushaf-releases --latest --title "Mushaf — Madinah Quran $V" --notes-file "$RUNNER_TEMP/public-notes.md"
+          if GH_TOKEN="$RELEASES_TOKEN" gh release view "v$V" --repo Mkuz1/Mushaf-releases >/dev/null 2>&1; then
+            GH_TOKEN="$RELEASES_TOKEN" gh release upload "v$V" pub/* --repo Mkuz1/Mushaf-releases --clobber
+          else
+            GH_TOKEN="$RELEASES_TOKEN" gh release create "v$V" pub/* \
+              --repo Mkuz1/Mushaf-releases --latest --title "Mushaf — Madinah Quran $V" --notes-file "$RUNNER_TEMP/public-notes.md"
+          fi
 
   # The app on an Android emulator, online like a phone (Quran Reader HD's device test).
   # Informational: on this repository's runners the emulator has not been able to boot,

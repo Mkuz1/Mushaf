@@ -134,6 +134,12 @@ def app_info(api, app, cfg, meta):
         except ApiError as e:
             print(f'   {locale} FAILED: {e}')
             failures.append(f'app info {locale}: {e}')
+    # Only when they differ: Apple refuses even an unchanged value once a version of the app is live (409).
+    current = tuple((api.get(f"/v1/appInfos/{info['id']}/relationships/{k}").get('data') or {}).get('id')
+                    for k in ('primaryCategory', 'secondaryCategory'))
+    if current == (cfg['primaryCategory'], cfg['secondaryCategory']):
+        print(f"   categories: {cfg['primaryCategory']}, {cfg['secondaryCategory']} (already set)")
+        return info
     api.patch(f"/v1/appInfos/{info['id']}", {'data': {'type': 'appInfos', 'id': info['id'], 'relationships': {
         'primaryCategory': rel('appCategories', cfg['primaryCategory']),
         'secondaryCategory': rel('appCategories', cfg['secondaryCategory'])}}})

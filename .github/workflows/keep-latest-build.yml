@@ -1,7 +1,8 @@
 name: Keep only the latest build
 
 # After each build, delete older copies of every build file (artifact),
-# keeping only the newest one of each name. Saves GitHub storage.
+# keeping only the newest one of each name on each branch (a branch build must not delete main's
+# build files before main's release has used them). Saves GitHub storage.
 on:
   workflow_run:
     workflows:
@@ -35,7 +36,8 @@ jobs:
             let deleted = 0;
             for (const a of all) {
               if (a.expired) continue;
-              if (!kept.has(a.name)) { kept.add(a.name); continue; }
+              const key = `${a.name}@${a.workflow_run?.head_branch ?? ''}`;
+              if (!kept.has(key)) { kept.add(key); continue; }
               await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: a.id });
               deleted++;
             }
