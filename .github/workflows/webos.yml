@@ -1,0 +1,53 @@
+# LG TV (webOS): builds the app from webos/ (the Apple TV app's screens for the LG remote, with the website's
+# 604 page images, verse boxes and text), packages the two .ipk files with ares-package, drives them with the
+# remote's keys (test.js) and takes the screenshots (1920×1080, ar/en/fr) and the UX scenario PDF.
+# Outputs the "webos" artifact: out/ = 1920×1080 for 4K TVs, out-fhd/ = 1280×720 for Full HD TVs, to install
+# with Developer Mode or submit in the LG Seller Lounge.
+name: webOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["webos/**", "website/pages/**", "website/data/**", "website/reader.html", "data/subject-titles.json", "flutter_app/pubspec.yaml", ".github/workflows/webos.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: webos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build and package
+        run: |
+          npm ci --no-audit --no-fund
+          node build.js
+          npx ares-package dist -o out --no-minify
+          node build.js --fhd
+          npx ares-package dist-fhd -o out-fhd --no-minify
+          ls -l out out-fhd
+      - name: Remote test and screenshots
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.65.0
+          npx playwright install --with-deps chromium
+          node test.js dist
+          node test.js dist-fhd
+          node shots.js shots
+          node ux-doc.js shots out/ux_scenario.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webos
+          retention-days: 7
+          path: |
+            webos/out/*.ipk
+            webos/out-fhd/*.ipk
+            webos/out/ux_scenario.pdf
+            webos/shots/*.png

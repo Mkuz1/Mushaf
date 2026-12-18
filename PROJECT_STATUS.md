@@ -9,7 +9,8 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-18._
 | | |
 |---|---|
 | Version | **1.11.1** (build 34) **in review on every store** since 2026-12-18: App Store (iPhone/iPad 34, Mac 4, Apple TV 12, Vision Pro 11), Google Play production (version code 34, replaced the pending 1.11.0), Microsoft Store; direct downloads live (GitHub v1.11.1 and Mkuz1/Mushaf-releases). 1.11.0 is live on the App Store and Microsoft Store |
-| Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), **Apple Vision Pro** (`MushafVision/`), web reader |
+| Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), **Apple Vision Pro** (`MushafVision/`), **LG TV / webOS** (`webos/`, not submitted yet), web reader |
+| LG Content Store | **Not submitted yet.** App ID `com.koussa.mushaf`, title "Mushaf — Madinah Quran", 1.11.1 packages for 4K (1920×1080) and Full HD (1280×720) TVs; listing EN/AR/FR/RU, screenshots, icon, UX scenario and self-checklist in `store/lgstore/` |
 | App Store | **Live on iPhone, iPad, Mac, Apple TV and Apple Vision Pro**: id6835142974 (iPhone/iPad approved 2026-12-02; native Mac 1.10.13 shown Ready for Sale in App Store Connect on 2026-12-03; visionOS 1.10.13 approved and Ready for Sale 2026-12-16). The DMG stays as a direct-download alternative |
 | Google Play | **Live**: `com.mushaf.myapp` |
 | Microsoft Store | **LIVE since 2026-12-16** (https://apps.microsoft.com/detail/9P88QHDM88C8, checked on the US store page): "Mushaf — Madinah Quran" ("Mushaf" was taken), Store ID 9P88QHDM88C8, identity `MKOUSSA.MushafMadinahQuran`, publisher MKOUSSA. 1.10.13 MSIX uploaded 2026-12-15. The direct Windows installer stays on the site |
@@ -18,6 +19,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-18._
 
 ## Recent changes
 
+- 2026-12-18: **LG TV app (webOS) for the LG Content Store** (Mohamad: "publish 1.11.1 of Mushaf to LG as well with similar features and design", like Islamic Azkar's LG app). `webos/`: the Apple TV app's screens and look for the LG remote: opening page, side menu (surahs, juz, bookmarks), title bar, player; spread or one page, Coloured (name of Allah in red, `webos/data/allah.json` from `tools/webos_allah.py`), Classic, Night, full screen, subject colours with titles; verse mode and options; recitation (26 reciters, Salah Bukhatir by default, range and repeats); translation/tafsir panel and Translation & Tafsir view (same editions as the apps); settings; remote guide. The 604 pages ship in the package (reading works offline; recitation and translations need the network). No sync on the TV yet. Remote focus moves by centres and stays in line, so Down from the pages reaches the player (the lesson from Azkar 1.0.31). Two packages per version (4K and Full HD, LG serves each TV its own); `webos/test.js` drives both with the remote's keys (41 checks pass), `webos.yml` builds them. Store files in `store/lgstore/` (Russian listing so Russia can be offered). Checked in Chromium only, not yet on an LG TV.
 - 2026-12-18: **1.11.1 released everywhere.** All four Apple platforms submitted to App Review (iPhone/iPad after the categories fix); Google Play production 1.11.1 (code 34) committed, replacing 1.11.0 still in review (Mohamad's choice); Microsoft Store submitted; Release run by hand filled in v1.11.1 (all 5 downloads) and published it to Mkuz1/Mushaf-releases.
 - 2026-12-18: **Next version, asked by Mohamad**: a memorisation view that hides the verse words and keeps the verse numbers, and a setting for the word Allah in black instead of red; plus a survey of the leading Mushaf apps (Tarteel, Mushaf Al-Waqar, Ayaty, Itqan, Hafiz, Ayat KSU, Quran.com, Ayah, Wahy, Muslim Pro, Quran Majeed) for ideas. The page data allows the hide view: the last glyph of each ayah in `ayahinfo_1024.db` is its number marker, so words can be masked one by one.
 - 2026-12-18: **1.11.1 release fixes**: the main Release's Windows build file was deleted by "Keep only the latest build" (a branch build of the same name had finished a minute later), so v1.11.1 went out with 3 of 4 downloads and not to Mkuz1/Mushaf-releases. The cleanup now keeps the newest file per name *per branch*; `release.yml` run by hand now fills in a release that lacks the Windows installer (uploads to the existing release, creates or completes the Mushaf-releases one). Android's first build failed on Maven Central rate limiting (429); the rerun passed. Mac (build 4), Apple TV (12) and Vision Pro (11) submitted to App Review; Windows submitted to the Microsoft Store.
@@ -58,6 +60,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-18._
 
 ## Open items
 
+- **LG Content Store**: submit 1.11.1 in the Seller Lounge (Mohamad signs in, uploads the two .ipk files, icon, screenshots, UX scenario and checklist, and ticks the agreements; Claude fills in the rest). Category Life > Religion, free, all countries except mainland China; Russia with the Russian listing. Each later LG upload needs a higher version.
 - Run the **App Store listing** workflow (IOS, then MAC_OS) after merging the 2026-12-07 listing text fix so App Store Connect gets the new text (it is applied with the next version's metadata).
 - **Passage titles fix** (titles not changing on page turn) needs a new Flutter build: iPhone/iPad, Android, Windows. **Colour coding on Mac, Apple TV and Vision Pro**: built 2026-12-17, to check on the review screenshots; ships with the titles fix as **1.11.1** once 1.11.0 is through review (Mohamad's choice).
 - **1.11.1 in review** on every store (2026-12-18). **Apple TV sound**: Mohamad reports no sound from the recitation on Apple TV; everyayah serves the files correctly; waiting for details (silent while the app is open, or after leaving it).
@@ -77,4 +80,4 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-18._
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-12-17. Update this file with every change to the app._
+_Last updated 2026-12-18. Update this file with every change to the app._
