@@ -8,7 +8,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-18._
 
 | | |
 |---|---|
-| Version | **1.12.0** (build 35) **test build only** on branch `claude/loving-pascal-ity1hl` (memorisation features), not submitted or published anywhere. **1.11.1** (build 34) **in review on every store** since 2026-12-18: App Store (iPhone/iPad 34, Mac 4, Apple TV 12, Vision Pro 11), Google Play production (version code 34, replaced the pending 1.11.0), Microsoft Store; direct downloads live (GitHub v1.11.1 and Mkuz1/Mushaf-releases). 1.11.0 is live on the App Store and Microsoft Store |
+| Version | **1.12.0** (build 35) **test build only** on branch `claude/loving-pascal-ity1hl` (memorisation features), not submitted or published anywhere (`MushafMac/VERSION` follows the version for CI; the Mac app itself has no change). **1.11.1** (build 34) **in review on every store** since 2026-12-18: App Store (iPhone/iPad 34, Mac 4, Apple TV 12, Vision Pro 11), Google Play production (version code 34, replaced the pending 1.11.0), Microsoft Store; direct downloads live (GitHub v1.11.1 and Mkuz1/Mushaf-releases). 1.11.0 is live on the App Store and Microsoft Store |
 | Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), **Apple Vision Pro** (`MushafVision/`), web reader |
 | App Store | **Live on iPhone, iPad, Mac, Apple TV and Apple Vision Pro**: id6835142974 (iPhone/iPad approved 2026-12-02; native Mac 1.10.13 shown Ready for Sale in App Store Connect on 2026-12-03; visionOS 1.10.13 approved and Ready for Sale 2026-12-16). The DMG stays as a direct-download alternative |
 | Google Play | **Live**: `com.mushaf.myapp` |
