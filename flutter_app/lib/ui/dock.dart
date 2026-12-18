@@ -197,6 +197,7 @@ class AudioBar extends StatelessWidget {
 
   String _summary(String reciter, AudioController audio) {
     final parts = [reciter];
+    if (audio.speed != 1) parts.add(AudioController.speedLabel(audio.speed));
     if (audio.verseRepeat > 1) parts.add('${tr('Ayah')} ${AudioController.repeatLabel(audio.verseRepeat)}');
     if (audio.rangeRepeat > 1) parts.add('${tr('Repeat selection')} ${AudioController.repeatLabel(audio.rangeRepeat)}');
     return parts.join(' · ');
@@ -283,7 +284,31 @@ class _AudioOptionsState extends State<_AudioOptions> {
                   onChanged: (v) => setState(() => audio.scope = v!),
                 ),
               ),
+              row(
+                tr('Speed'),
+                DropdownButton<double>(
+                  value: audio.speed,
+                  isExpanded: true,
+                  items: [
+                    for (final v in AudioController.speedChoices)
+                      DropdownMenuItem(value: v, child: one(AudioController.speedLabel(v)))
+                  ],
+                  onChanged: (v) => audio.speed = v!,
+                ),
+              ),
               row(tr('Repeat each ayah'), repeats(audio.verseRepeat, (v) => audio.verseRepeat = v)),
+              row(
+                tr('Pause before repeating'),
+                DropdownButton<int>(
+                  value: audio.repeatPause,
+                  isExpanded: true,
+                  items: [
+                    for (final n in AudioController.pauseChoices)
+                      DropdownMenuItem(value: n, child: one(AudioController.pauseLabel(n)))
+                  ],
+                  onChanged: (v) => audio.repeatPause = v!,
+                ),
+              ),
               row(tr('Repeat selection'), repeats(audio.rangeRepeat, (v) => audio.rangeRepeat = v)),
               const Divider(height: 24),
               Align(

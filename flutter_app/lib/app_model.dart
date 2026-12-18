@@ -19,6 +19,7 @@ import 'data/text_library.dart';
 import 'data/user_library.dart';
 import 'sync/app_sync.dart';
 import 'sync/sync_service.dart';
+import 'ui/memorise.dart';
 import 'update/update_checker.dart';
 
 enum ReadingMode { mushaf('Mushaf'), text('Translation & Tafsir');
@@ -40,11 +41,16 @@ late AppModel model;
 class AppModel extends ChangeNotifier {
   final SharedPreferences prefs;
   final FridayReminder reminder;
+
+  /// Memorisation views, the surahs memorised and the khatmah plan.
+  final MemoriseState memo;
   AppModel(this.prefs)
       : library = UserLibrary(prefs),
         audio = AudioController(prefs),
         updates = UpdateChecker(prefs),
-        reminder = FridayReminder(prefs) {
+        reminder = FridayReminder(prefs),
+        memo = MemoriseState(prefs) {
+    memo.addListener(notifyListeners);
     _page = library.lastPage;
     final d = Edition.defaults(Localizer.shared.language);
     translationID = prefs.getString('translation') ?? d.$1;

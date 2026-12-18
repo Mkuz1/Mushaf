@@ -9,6 +9,7 @@ import '../data/subjects.dart';
 import '../app_model.dart';
 import '../core/quran.dart';
 import 'common.dart';
+import 'memorise_screens.dart';
 import 'page_widget.dart';
 import 'sync_settings.dart';
 
@@ -174,6 +175,9 @@ class _MushafReaderState extends State<MushafReader> {
               ),
             ),
             if (model.showSubjects) const Positioned(top: 6, left: 8, right: 8, child: SubjectKey()),
+            if (MemoriseBar.visible)
+              Positioned(
+                  top: 6 + (model.showSubjects ? 36 : 0), left: 8, right: 8, child: const Center(child: MemoriseBar())),
             // The original's brightness control: dims the page without touching the app chrome.
             IgnorePointer(child: Container(color: Colors.black.withValues(alpha: (1 - model.brightness) * 0.75))),
             // Another device is further on (sync): offered above the dock, never forced.
@@ -198,7 +202,7 @@ class _MushafReaderState extends State<MushafReader> {
     final side = widget.edgeToEdge ? 4.0 : 12.0;
     final bottom = widget.edgeToEdge ? side : (coloured ? 14.0 : 22.0) + widget.bottomInset;
     // Room above the pages for the subjects' key.
-    final pad = EdgeInsets.fromLTRB(side, side + 2 + (model.showSubjects ? 36 : 0), side, bottom);
+    final pad = EdgeInsets.fromLTRB(side, side + 2 + (model.showSubjects ? 36 : 0) + (MemoriseBar.visible ? 46 : 0), side, bottom);
     if (!dual) {
       return Padding(padding: pad, child: Center(child: MushafPage(page: first, outerEdgeIsRight: true)));
     }

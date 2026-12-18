@@ -13,6 +13,7 @@ import 'common.dart';
 import 'dedication.dart';
 import 'dock.dart';
 import 'inspector.dart';
+import 'memorise_screens.dart';
 import 'reader.dart';
 import 'settings.dart';
 import 'sidebar.dart';
@@ -684,6 +685,7 @@ class _HomeState extends State<Home> {
             icon: Icon(model.showSubjects ? Icons.palette : Icons.palette_outlined),
             tooltip: tr('Subjects'),
           ),
+          if (model.mode == ReadingMode.mushaf) const MemoriseButton(),
           IconButton(
             onPressed: () => model.library.toggleBookmark(page, title: model.pageTitle(page)),
             icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border),
@@ -763,6 +765,15 @@ class _HomeState extends State<Home> {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(model.mode == ReadingMode.mushaf ? Icons.notes : Icons.menu_book),
                 title: Text(tr(model.mode == ReadingMode.mushaf ? 'Translation & Tafsir' : 'Mushaf')),
+              ),
+            ),
+          if (ready && model.mode == ReadingMode.mushaf)
+            PopupMenuItem(
+              value: () => showMemoriseSheet(context),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(model.memo.hideWords ? Icons.school : Icons.school_outlined),
+                title: Text(tr('Memorise')),
               ),
             ),
           if (ready && model.mode == ReadingMode.mushaf)

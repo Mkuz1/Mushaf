@@ -29,12 +29,58 @@ class AudioController extends ChangeNotifier {
   AudioController(this._prefs) {
     final saved = _prefs.getString('reciter');
     _reciter = reciters.any((r) => r.id == saved) ? saved! : defaultReciterId;
+    _speed = _prefs.getDouble('speed') ?? 1;
+    _repeatPause = _prefs.getInt('repeatPause') ?? 0;
+  }
+
+  static const speedChoices = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+  late double _speed;
+
+  /// Playback speed, kept for the next launch.
+  double get speed => _speed;
+  set speed(double v) {
+    _speed = v;
+    _prefs.setDouble('speed', v);
+    if (current != null) _player.setPlaybackRate(v);
+    notifyListeners();
+  }
+
+  /// Seconds of silence before a repeat, so the reader can recite it; [pauseAsVerse] waits as long as the verse.
+  static const pauseAsVerse = -1;
+  static const pauseChoices = [0, 2, 4, 6, 10, pauseAsVerse];
+  static String speedLabel(double v) => '${v.toString().replaceAll(RegExp(r'\.0$'), '')}×';
+  static String pauseLabel(int n) => n == 0
+      ? tr('No pause')
+      : n == pauseAsVerse
+      ? tr('As long as the verse')
+      : tr('%d s', [n]);
+  late int _repeatPause;
+  int get repeatPause => _repeatPause;
+  set repeatPause(int v) {
+    _repeatPause = v;
+    _prefs.setInt('repeatPause', v);
+    notifyListeners();
+  }
+
+  Duration? _verseLength;
+
+  /// Waits [repeatPause] before [then], unless playback moved on meanwhile.
+  void _afterPause(void Function() then) {
+    final pause = _repeatPause == pauseAsVerse
+        ? Duration(milliseconds: ((_verseLength?.inMilliseconds ?? 4000) / _speed).round())
+        : Duration(seconds: _repeatPause);
+    if (pause == Duration.zero) return then();
+    final gen = _generation;
+    isPlaying = false;
+    notifyListeners();
+    Future.delayed(pause, () {
+      if (gen == _generation && current != null) then();
+    });
   }
 
   /// Created on first use, so launching doesn't start the audio engine.
   AudioPlayer? _audioPlayer;
-  AudioPlayer get _player =>
-      _audioPlayer ??= AudioPlayer()..onPlayerComplete.listen((_) => _itemFinished());
+  AudioPlayer get _player => _audioPlayer ??= AudioPlayer()..onPlayerComplete.listen((_) => _itemFinished());
 
   late String _reciter;
   String get reciter => _reciter;
@@ -53,7 +99,11 @@ class AudioController extends ChangeNotifier {
   int rangeRepeat = 1;
   static const infinite = 1 << 30;
   static const repeatChoices = [1, 2, 3, 5, 7, 10, infinite];
-  static String repeatLabel(int n) => n == infinite ? '∞' : n == 1 ? tr('Once') : '$n×';
+  static String repeatLabel(int n) => n == infinite
+      ? '∞'
+      : n == 1
+      ? tr('Once')
+      : '$n×';
 
   AyahKey? rangeStart;
   AyahKey? rangeEnd;
@@ -145,7 +195,9 @@ class AudioController extends ChangeNotifier {
       if (gen != _generation) return;
       await _player.stop();
       await _player.play(DeviceFileSource(file.path));
+      if (_speed != 1) await _player.setPlaybackRate(_speed);
       isPlaying = true;
+      if (!bismillah) unawaited(_player.getDuration().then((d) => _verseLength = d));
       isLoading = false;
       notifyListeners();
       _prefetch(key);
@@ -165,7 +217,7 @@ class AudioController extends ChangeNotifier {
     }
     _verseCount++;
     if (_verseCount < verseRepeat) {
-      _load(c, withBismillah: false);
+      _afterPause(() => _load(c, withBismillah: false));
       return;
     }
     _verseCount = 0;
@@ -174,7 +226,7 @@ class AudioController extends ChangeNotifier {
     if (next == null || (end != null && c >= end)) {
       _rangeCount++;
       if (_rangeCount < rangeRepeat) {
-        _load(_start, withBismillah: true);
+        _afterPause(() => _load(_start, withBismillah: true));
       } else {
         stop();
       }
@@ -183,8 +235,13 @@ class AudioController extends ChangeNotifier {
     _load(next, withBismillah: true);
   }
 
+  /// The reciter's recording of [key], downloaded if needed.
+  Future<File> fileFor(AyahKey key) => _file(key);
+
   Future<File> _file(AyahKey key) => Downloader.fetch(
-      Remote.audio(_reciter, key), File(p.join(Paths.audio(_reciter).path, '${pad3(key.sura)}${pad3(key.ayah)}.mp3')));
+    Remote.audio(_reciter, key),
+    File(p.join(Paths.audio(_reciter).path, '${pad3(key.sura)}${pad3(key.ayah)}.mp3')),
+  );
 
   void _prefetch(AyahKey key) {
     final db = this.db;

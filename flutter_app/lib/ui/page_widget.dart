@@ -155,6 +155,11 @@ class _MushafPageState extends State<MushafPage> {
                   painter: HidePainter(hidden, scale, paperColour(context), dark ? Colors.white : Colors.black),
                 ),
                 ClipPath(clipper: _RectsClipper(hidden.shown, scale), child: image(ink, c.maxWidth)),
+                if (refs != null && !memorise.allahBlack && hidden.shownWords.any(refs.contains))
+                  ClipPath(
+                    clipper: _RectsClipper(_allahRects(refs.intersection(hidden.shownWords)), scale),
+                    child: image(AppColors.allahRed, c.maxWidth),
+                  ),
                 if (hidden.hints.isNotEmpty)
                   Opacity(
                     opacity: 0.25,
@@ -223,7 +228,14 @@ class _MushafPageState extends State<MushafPage> {
         onTapUp: (d) {
           // Full screen: a tap shows or hides the controls; long-press still opens the ayah menu.
           if (model.fullScreen) return model.showControls(!model.controlsVisible);
+          if (memorise.markMistakes) {
+            final word = wordAt(d.localPosition / scale, page);
+            if (word != null) memorise.toggleMistake(word);
+            return;
+          }
           final key = _hit(d.localPosition, scale);
+          // Hidden words: a tap reveals the next word of the ayah.
+          if (memorise.hideWords && key != null) return memorise.revealNext(key);
           model.select(key == model.selected ? null : key);
         },
         onDoubleTapDown: (d) => _doubleTapAt = d.localPosition,
@@ -234,7 +246,11 @@ class _MushafPageState extends State<MushafPage> {
           model.select(key);
           model.audio.play(key);
         },
-        onLongPressStart: (d) => _menu(context, d.localPosition, d.globalPosition, scale),
+        // Hidden words: holding an ayah shows it until released (the menu stays on a right-click).
+        onLongPressStart: (d) => memorise.hideWords
+            ? memorise.setPeek(_hit(d.localPosition, scale))
+            : _menu(context, d.localPosition, d.globalPosition, scale),
+        onLongPressEnd: (_) => memorise.setPeek(null),
         onSecondaryTapUp: (d) => _menu(context, d.localPosition, d.globalPosition, scale),
       ),
     );
