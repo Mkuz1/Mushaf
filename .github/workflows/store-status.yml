@@ -1,0 +1,29 @@
+# Where Mus'haf stands in App Store review on every Apple platform (reads only). See ios-assets/appstore_status.py.
+name: Store status
+
+on:
+  workflow_dispatch:
+  # Also when the check itself changes on a development branch (a new workflow can only be started by hand from main).
+  push:
+    branches: ["claude/**"]
+    paths: ["ios-assets/appstore_status.py", ".github/workflows/store-status.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyjwt cryptography requests
+      - name: App Store review status
+        working-directory: ios-assets
+        env:
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY: ${{ secrets.APPSTORE_KEY }}
+        run: python appstore_status.py
