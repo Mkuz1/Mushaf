@@ -41,7 +41,7 @@ for lang in en ar; do
   link "mushaf://memorise/reveal/9"; grab "$lang-4-revealed"
   link "mushaf://memorise/hint"; grab "$lang-5-hint"
   link "mushaf://memorise/show"
-  link "mushaf://memorise/mistake/3/14/3"; link "mushaf://memorise/mistake/3/15/5"; grab "$lang-6-mistakes"
+  link "mushaf://memorise/mistake/3/7/4"; link "mushaf://memorise/mistake/3/9/3"; grab "$lang-6-mistakes"
   link "mushaf://memorise/screen"; screen "$lang-7-memorise-screen"
 done
 quit

@@ -219,12 +219,15 @@ struct HiddenLayers {
         let glyphs = db.glyphs(page: page)
         var lines: [Int: CGRect] = [:]
         for g in glyphs { lines[g.line] = lines[g.line]?.union(g.rect) ?? g.rect }
-        // Each line's band reaches halfway to its neighbours, so the marks above and below the words are covered.
+        // Each line's band reaches halfway to its neighbours, so the marks above and below the words are covered,
+        // and spans the text block's full width, so the bands meet in one even sheet of paper.
+        let left = (lines.values.map(\.minX).min() ?? 0) - 8
+        let right = (lines.values.map(\.maxX).max() ?? 0) + 8
         var bands: [Int: CGRect] = [:]
         for (line, r) in lines {
             let top = lines[line - 1].map { ($0.maxY + r.minY) / 2 } ?? r.minY - 22
             let bottom = lines[line + 1].map { (r.maxY + $0.minY) / 2 } ?? r.maxY + 10
-            bands[line] = CGRect(x: r.minX - 8, y: top, width: r.width + 16, height: bottom - top)
+            bands[line] = CGRect(x: left, y: top, width: right - left, height: bottom - top)
         }
         masks = Array(bands.values)
         for g in glyphs {
@@ -256,7 +259,10 @@ struct HiddenWordsLayer<Ink: View>: View {
         ZStack {
             Canvas { ctx, size in
                 let s = size.width / Quran.pageImageSize.width
-                for r in layers.masks { ctx.fill(Path(r.scaled(s)), with: .color(paper)) }
+                // One path, so neighbouring bands leave no seam between them.
+                var sheet = Path()
+                for r in layers.masks { sheet.addRect(r.scaled(s)) }
+                ctx.fill(sheet, with: .color(paper))
                 for r in layers.bars {
                     let v = r.scaled(s)
                     let h = v.height * 0.2
@@ -422,7 +428,9 @@ struct MemoriseScreen<Header: View>: View {
                 let due = memo.dueToday
                 if !due.isEmpty {
                     Section(tr("To revise today")) {
-                        ForEach(due, id: \.self) { s in
+                        // Ids apart from the surah list's: one List must not repeat an id.
+                        ForEach(due.map { "due-\($0)" }, id: \.self) { id in
+                            let s = Int(id.dropFirst(4)) ?? 1
                             HStack {
                                 Button { go(startPage(s)); close() } label: { Text("\(s). \(surahName(s))") }
                                 Spacer()
@@ -466,7 +474,8 @@ struct MemoriseScreen<Header: View>: View {
                 Button(tr("Stop the plan"), role: .destructive) { memo.stopKhatmah() }
             } else {
                 if memo.khatmahDays != nil { Text(tr("Khatmah complete, may Allah accept it.")) }
-                ForEach(Memorise.khatmahChoices, id: \.self) { days in
+                ForEach(Memorise.khatmahChoices.map { "days-\($0)" }, id: \.self) { id in
+                    let days = Int(id.dropFirst(5)) ?? 30
                     Button(tr("Finish the Quran in %d days", days)) { memo.startKhatmah(days: days) }
                 }
             }

@@ -86,7 +86,7 @@ for lang in en ar; do
   shot "$CHECK/$lang-m4-revealed.png" 40 "${m[@]}" -screen reader -memo/hide YES -reveal 9
   shot "$CHECK/$lang-m5-hint.png" 40 "${m[@]}" -screen reader -memo/hide YES -memo/hint YES -reveal 3
   shot "$CHECK/$lang-m6-dim.png" 40 "${m[@]}" -screen recite -memo/dim YES
-  shot "$CHECK/$lang-m7-mistakes.png" 35 "${m[@]}" -screen reader -memo/mistakes '("3:14:3","3:15:5")'
+  shot "$CHECK/$lang-m7-mistakes.png" 35 "${m[@]}" -screen reader -memo/mistakes '("3:7:4","3:9:3")'
   shot "$CHECK/$lang-m8-memorise.png" 30 "${m[@]}" -screen memorise
   shot "$CHECK/$lang-m9-settings.png" 30 "${m[@]}" -screen settings
 done
