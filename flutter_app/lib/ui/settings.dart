@@ -157,7 +157,7 @@ class _Settings extends StatelessWidget {
               SwitchListTile(
                 secondary: const Icon(Icons.palette_outlined),
                 title: Text(tr('Tajweed colours')),
-                subtitle: Text(tr("The page's verses as text coloured by the rules of tajweed")),
+                subtitle: Text(tr('The printed page coloured by the rules of tajweed, same layout')),
                 value: model.memo.tajweed,
                 onChanged: (v) => model.memo.update(() => model.memo.tajweed = v),
               ),

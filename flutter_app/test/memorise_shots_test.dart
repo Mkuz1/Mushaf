@@ -176,7 +176,10 @@ void main() {
       for (final pg in model.visiblePages()) {
         await tester.runAsync(() => model.tajweed.ensure(pg));
       }
-      m.update(() => m.tajweed = true);
+      m.update(() {
+        m.mistakes = {};
+        m.tajweed = true;
+      });
       await tester.pump();
       await shot('$_name-$language-12-tajweed');
       m.update(() => m.tajweed = false);
@@ -212,7 +215,10 @@ void main() {
     await screen('10-recitation', showAudioOptions);
     await screen('11-settings', showSettings);
     await tester.runAsync(() => model.tajweed.ensure(2));
-    m.update(() => m.tajweed = true);
+    m.update(() {
+      m.mistakes = {};
+      m.tajweed = true;
+    });
     await tester.pump();
     await shot('$_name-$language-12-tajweed');
     m.update(() => m.tajweed = false);

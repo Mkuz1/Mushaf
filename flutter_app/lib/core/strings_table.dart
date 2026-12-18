@@ -264,8 +264,8 @@ const Map<String, (String, String)> stringsTable = {
   'Other devices kept changing the data; will try again': ('Les autres appareils modifiaient les données ; nouvel essai bientôt', 'كانت الأجهزة الأخرى تغيّر البيانات؛ ستتم المحاولة مجددًا'),
   // Memorisation (1.12)
   'Tajweed colours': ('Couleurs du tajwid', 'ألوان التجويد'),
-  'The page\'s verses as text coloured by the rules of tajweed': ('Les versets de la page en texte coloré selon les règles du tajwid', 'آيات الصفحة نصًا ملوّنًا بأحكام التجويد'),
-  'The tajweed text needs the internet the first time.': ('Le texte du tajwid a besoin d’internet la première fois.', 'يحتاج نص التجويد إلى الإنترنت أول مرة.'),
+  'The printed page coloured by the rules of tajweed, same layout': ('La page imprimée colorée selon les règles du tajwid, même mise en page', 'الصفحة المطبوعة ملوّنة بأحكام التجويد، بالترتيب نفسه'),
+  'The tajweed colours need the internet the first time.': ('Les couleurs du tajwid ont besoin d’internet la première fois.', 'تحتاج ألوان التجويد إلى الإنترنت أول مرة.'),
   'Silent': ('Muet', 'لا يُنطق'),
   'Madd 2': ('Madd 2', 'مد حركتان'),
   'Madd 2, 4, 6': ('Madd 2, 4, 6', 'مد ٢ أو ٤ أو ٦'),

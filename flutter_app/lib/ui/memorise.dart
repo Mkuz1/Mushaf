@@ -109,7 +109,7 @@ class MemoriseState extends ChangeNotifier {
   /// Draw the word Allah in the ink colour instead of red.
   bool allahBlack = false;
 
-  /// Pages shown as text coloured by the rules of tajweed (see tajweed_page.dart) instead of the printed image.
+  /// The printed page's lines redrawn in colour by the rules of tajweed (see tajweed_page.dart), same layout.
   bool tajweed = false;
 
   // MARK: Sync

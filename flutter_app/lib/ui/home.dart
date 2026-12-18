@@ -685,7 +685,16 @@ class _HomeState extends State<Home> {
             icon: Icon(model.showSubjects ? Icons.palette : Icons.palette_outlined),
             tooltip: tr('Subjects'),
           ),
-          if (model.mode == ReadingMode.mushaf) const MemoriseButton(),
+          if (model.mode == ReadingMode.mushaf) ...[
+            IconButton(
+              onPressed: () => model.memo.update(() => model.memo.tajweed = !model.memo.tajweed),
+              isSelected: model.memo.tajweed,
+              icon: const Icon(Icons.format_color_text_outlined),
+              selectedIcon: const Icon(Icons.format_color_text),
+              tooltip: tr('Tajweed colours'),
+            ),
+            const MemoriseButton(),
+          ],
           IconButton(
             onPressed: () => model.library.toggleBookmark(page, title: model.pageTitle(page)),
             icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border),
@@ -732,6 +741,8 @@ class _HomeState extends State<Home> {
   /// swiping); the reading mode and settings move into a menu.
   List<Widget> _compactActions(BuildContext context, {required bool ready, required bool marked}) {
     final page = model.page;
+    // The tajweed button fits in the bar from 380 points wide; on narrower phones it is in the menu.
+    final roomy = MediaQuery.sizeOf(context).width >= 380;
     return [
       if (ready) ...[
         IconButton(
@@ -739,6 +750,14 @@ class _HomeState extends State<Home> {
           icon: Icon(model.showSubjects ? Icons.palette : Icons.palette_outlined),
           tooltip: tr('Subjects'),
         ),
+        if (model.mode == ReadingMode.mushaf && roomy)
+          IconButton(
+            onPressed: () => model.memo.update(() => model.memo.tajweed = !model.memo.tajweed),
+            isSelected: model.memo.tajweed,
+            icon: const Icon(Icons.format_color_text_outlined),
+            selectedIcon: const Icon(Icons.format_color_text),
+            tooltip: tr('Tajweed colours'),
+          ),
         IconButton(
           onPressed: () => model.library.toggleBookmark(page, title: model.pageTitle(page)),
           icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border),
@@ -766,6 +785,12 @@ class _HomeState extends State<Home> {
                 leading: Icon(model.mode == ReadingMode.mushaf ? Icons.notes : Icons.menu_book),
                 title: Text(tr(model.mode == ReadingMode.mushaf ? 'Translation & Tafsir' : 'Mushaf')),
               ),
+            ),
+          if (ready && model.mode == ReadingMode.mushaf && !roomy)
+            CheckedPopupMenuItem(
+              value: () => model.memo.update(() => model.memo.tajweed = !model.memo.tajweed),
+              checked: model.memo.tajweed,
+              child: Text(tr('Tajweed colours')),
             ),
           if (ready && model.mode == ReadingMode.mushaf)
             PopupMenuItem(

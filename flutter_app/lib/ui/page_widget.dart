@@ -77,13 +77,6 @@ class _MushafPageState extends State<MushafPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Tajweed: the page's verses as coloured text, no image needed.
-    if (memorise.tajweed) {
-      return _frame(
-        AspectRatio(aspectRatio: Quran.pageWidth / Quran.pageHeight, child: TajweedPage(page: page)),
-        model.theme == PageTheme.coloured,
-      );
-    }
     return FutureBuilder<File>(
       future: _file,
       builder: (context, snap) {
@@ -110,7 +103,7 @@ class _MushafPageState extends State<MushafPage> {
         }
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
         return ModelBuilder(
-          also: [model.library, model.audio, model.words],
+          also: [model.library, model.audio, model.words, model.tajweed],
           builder: (context) => _page(context, snap.data!),
         );
       },
@@ -152,7 +145,9 @@ class _MushafPageState extends State<MushafPage> {
             fit: StackFit.expand,
             children: [
               image(dark ? Colors.white.withValues(alpha: 0.9) : null, c.maxWidth),
-              if (refs != null && refs.isNotEmpty && !memorise.allahBlack)
+              if (memorise.tajweed)
+                TajweedLayer(page: page, scale: scale, paper: paperColour(context), ink: ink ?? Colors.black),
+              if (refs != null && refs.isNotEmpty && !memorise.allahBlack && !memorise.tajweed)
                 ClipPath(
                   clipper: _RectsClipper(_allahRects(refs), scale),
                   child: image(AppColors.allahRed, c.maxWidth),

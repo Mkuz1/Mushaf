@@ -170,35 +170,57 @@ void main() {
     await finish(tester);
   });
 
-  test('tajweed mark-up splits into coloured runs, without the verse number', () {
-    final runs = TajweedPages.parse(
-        'هُ<tajweed class=idgham_wo_ghunnah>دًى ل</tajweed>ِّلْمُتَّق<tajweed class=madda_permissible>ِي</tajweed>نَ <span class=end>٢</span>');
-    expect(runs.map((r) => r.text).join(), 'هُدًى لِّلْمُتَّقِينَ');
-    expect(runs.map((r) => r.rule).toList(),
-        [null, TajweedRule.idghamNoGhunnah, null, TajweedRule.maddPermissible, null]);
+  test("tajweed lines: each word on its printed line", () {
+    final lines = TajweedPages.parseLines({
+      'verses': [
+        {
+          'words': [
+            {'code_v2': 'a', 'line_number': 2},
+            {'code_v2': 'b', 'line_number': 2},
+            {'code_v2': 'c', 'line_number': 3},
+          ]
+        },
+        {
+          'words': [
+            {'code_v2': 'd', 'line_number': 3},
+          ]
+        },
+      ]
+    });
+    expect(lines, {2: 'ab', 3: 'cd'});
   });
 
-  testWidgets('tajweed colours show the page as coloured text', (tester) async {
+  testWidgets('the tajweed button colours the printed page in place', (tester) async {
     await pump(tester, 'en');
-    final cache = File(p.join(Paths.text.path, 'tajweed', 'page002.json'))..createSync(recursive: true);
-    cache.writeAsStringSync(jsonEncode({
-      'verses': [
-        {'verse_key': '2:1', 'text_uthmani_tajweed': 'ا<tajweed class=madda_necessary>لٓ</tajweed>مٓ <span class=end>١</span>'},
-        {'verse_key': '2:2', 'text_uthmani_tajweed': 'ذَٰلِكَ <tajweed class=ham_wasl>ٱ</tajweed>لْكِتَٰبُ <span class=end>٢</span>'},
-      ]
-    }));
-    // Loaded for real (file reads started inside the test's fake clock never finish).
+    final dir = p.join(Paths.text.path, 'tajweed');
+    File(p.join(dir, 'lines002.json'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync(jsonEncode({
+        'verses': [
+          {
+            'words': [
+              {'code_v2': 'الٓمٓ', 'line_number': 3},
+              {'code_v2': 'ذَٰلِكَ', 'line_number': 4},
+            ]
+          },
+        ]
+      }));
+    // Any font stands in for the page's tajweed font.
+    File('assets/fonts/AmiriQuran-Regular.ttf').copySync(p.join(dir, 'p002.ttf'));
     await tester.runAsync(() => model.tajweed.ensure(2));
-    memorise.update(() => memorise.tajweed = true);
+    expect(model.tajweed.errors, isEmpty);
+    await tester.tap(find.byTooltip(tr('Tajweed colours')).first);
     for (var i = 0; i < 4; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byType(TajweedPage), findsOneWidget);
-    expect(find.byType(TajweedKey), findsOneWidget);
-    final text = tester.widget<RichText>(find.descendant(of: find.byType(TajweedPage), matching: find.byType(RichText)));
-    expect(text.text.toPlainText(), contains('لْكِتَٰبُ'));
+    expect(memorise.tajweed, isTrue);
+    expect(find.byType(TajweedLayer), findsWidgets);
     expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip(tr('Tajweed colours')).first);
+    await tester.pump();
+    expect(memorise.tajweed, isFalse);
+    expect(find.byType(TajweedLayer), findsNothing);
     await finish(tester);
   });
 

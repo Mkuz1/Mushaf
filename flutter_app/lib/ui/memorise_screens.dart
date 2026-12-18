@@ -124,7 +124,7 @@ Future<void> showMemoriseSheet(BuildContext context) => _sheet(context, (context
 class MemoriseBar extends StatelessWidget {
   const MemoriseBar({super.key});
 
-  static bool get visible => !memorise.tajweed && (memorise.hideWords || memorise.markMistakes);
+  static bool get visible => memorise.hideWords || memorise.markMistakes;
 
   // A const widget isn't rebuilt with its parent: listen to the model.
   @override
