@@ -86,6 +86,20 @@ const check = (ok, what) => { console.log((ok ? "ok   " : "FAIL ") + what); if (
   check(await page.evaluate(() => document.querySelectorAll(".pg").length) === 1, "Two pages off: one page");
   await key("Escape"); await key("Escape");
   check(await page.$(".veil") === null, "Back closes the settings");
+  // Memorisation: the top bar's Memorise button, Hide the words, OK on the pages reveals a word.
+  await page.evaluate(() => document.getElementById("reader").focus());
+  await key("ArrowUp"); for (let i = 0; i < 14 && await focused() !== "t-memo"; i++) await key("ArrowRight");
+  check(await focused() === "t-memo", "the top bar's Memorise button (" + await focused() + ")");
+  await key("Enter"); check((await text(".sheet h2")) === "Memorisation", "the Memorise sheet opens");
+  await key("Enter"); check(await page.$(".mm") !== null && await page.$(".mbar") !== null, "Hide the words hides them, the verse numbers kept (" + await page.evaluate(() => document.querySelectorAll(".mshow").length) + " shown)");
+  await key("Escape"); await page.evaluate(() => document.getElementById("reader").focus());
+  const shown = () => page.evaluate(() => document.querySelectorAll(".mshow").length);
+  const n0 = await shown(); await key("Enter");
+  check(await shown() === n0 + 1, "OK on the pages reveals the next word");
+  await page.evaluate(() => document.getElementById("reader").focus());
+  await key("ArrowUp"); for (let i = 0; i < 14 && await focused() !== "t-memo"; i++) await key("ArrowRight");
+  await key("Enter"); await key("Enter"); await key("Escape");
+  check(await page.$(".mm") === null, "Hide the words again shows the page");
   // Back on the pages: the app's own question in a browser (webOS.platformBack() on the TV).
   await page.evaluate(() => document.getElementById("reader").focus());
   await key("Escape"); check(await page.$('[data-k="stay"]') !== null, "Back on the pages asks before leaving (browser)");

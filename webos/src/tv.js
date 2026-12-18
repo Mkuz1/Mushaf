@@ -81,6 +81,10 @@
     page: 1, style: "coloured", dual: true, translation: DEFAULT_TEXTS[lang][0], tafsir: DEFAULT_TEXTS[lang][1],
     display: "both", textTafsir: false, subjects: false, bookmarks: [], lastAyah: null, lastListening: false, helpSeen: false,
     reciter: "Salaah_AbdulRahman_Bukhatir_128kbps", scope: "surah", verseRepeat: 1, rangeRepeat: 1,
+    // Memorisation (as Memorise.swift): hide the words, first-word hint, dim the others while reciting, Allah in black,
+    // the surahs memorised (1 revising, 2 memorised) with their last revision, the khatmah plan.
+    memoHide: false, memoHint: false, memoDim: false, allahBlack: false, surahStates: {}, revisedOn: {},
+    khatmahDays: null, khatmahStart: null, khatmahDone: 0,
   }, store.get("settings", {}));
   const save = () => store.set("settings", S);
   const REPEATS = [1, 2, 3, 5, 7, 10, 0];   // 0: without end
@@ -90,6 +94,7 @@
   const U = {
     dedication: true, sidebar: true, full: false, mode: "mushaf", sideTab: "surahs",
     ayahMode: false, selected: null, panel: false, panelText: "translation", textSura: 1, modals: [], exitAsk: false,
+    revealed: {},   // memorising: words revealed per ayah (not kept)
   };
 
   // ───────────── Pages ─────────────
@@ -117,6 +122,102 @@
     if (marked.length) S.bookmarks = S.bookmarks.filter(p => marked.indexOf(p) < 0);
     else S.bookmarks = S.bookmarks.concat([page || rightPage()]).sort((a, b) => a - b);
     save();
+  }
+
+  // ───────────── Memorisation (Memorise.swift) ─────────────
+  // Every word's place (data/words.json): its ayah, position, line and x, width; the ayah's number is its last glyph.
+  const WORDS = {};
+  function wordsOn(p) {
+    if (WORDS[p]) return WORDS[p];
+    const raw = D.words && D.words[p];
+    if (!raw) return null;
+    const g = [];
+    for (let i = 0; i < raw.g.length; i += 6) {
+      g.push({ k: key(raw.g[i], raw.g[i + 1]), pos: Math.abs(raw.g[i + 2]), marker: raw.g[i + 2] < 0, line: raw.g[i + 3], x: raw.g[i + 4], w: raw.g[i + 5] });
+    }
+    return (WORDS[p] = { lines: raw.l, g });
+  }
+  /** Words of an ayah, its number excluded. */
+  function wordCount(k) {
+    const p = PAGE_OF[k];
+    for (let q = p; q <= Math.min(p + 1, TOTAL); q++) {
+      const w = wordsOn(q), m = w && w.g.filter(g => g.k === k && g.marker)[0];
+      if (m) return m.pos - 1;
+    }
+    return 0;
+  }
+  function revealNext(k) {
+    const n = (U.revealed[k] || 0) + 1;
+    U.revealed[k] = n > wordCount(k) ? 0 : n;
+  }
+  /** OK on the pages while the words are hidden: the next hidden word in reading order. Wraps. */
+  function revealNextInView() {
+    const ks = [].concat.apply([], visible().map(ayahsOn));
+    for (let i = 0; i < ks.length; i++) {
+      if ((U.revealed[ks[i]] || 0) < wordCount(ks[i])) { revealNext(ks[i]); return; }
+    }
+    U.revealed = {};
+  }
+  function revealAll(on) {
+    U.revealed = {};
+    if (on) visible().forEach(p => ayahsOn(p).forEach(k => { U.revealed[k] = 999; }));
+  }
+  const surahState = n => S.surahStates[n] || 0;
+  const SURAH_STATES = ["Not yet", "Revising", "Memorised"];
+  const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  /** Surahs being revised (not yet today), then memorised ones not revised for a week, oldest first. */
+  function dueToday() {
+    const now = Date.now(), week = 7 * 86400000;
+    const ns = Object.keys(S.surahStates).map(Number).sort((a, b) => a - b);
+    const revising = ns.filter(n => S.surahStates[n] === 1 && !(S.revisedOn[n] && new Date(S.revisedOn[n]).toDateString() === new Date().toDateString()));
+    const stale = ns.filter(n => S.surahStates[n] === 2 && now - (S.revisedOn[n] || 0) >= week).sort((a, b) => (S.revisedOn[a] || 0) - (S.revisedOn[b] || 0));
+    return revising.concat(stale);
+  }
+  const KHATMAH = [7, 10, 15, 20, 30, 60];
+  const pagesPerDay = () => Math.ceil(TOTAL / (S.khatmahDays || 30));
+  function nextPortion() {
+    const first = S.khatmahDone * pagesPerDay() + 1;
+    return first > TOTAL ? null : [first, Math.min(first + pagesPerDay() - 1, TOTAL)];
+  }
+  function khatmahDay() {
+    if (!S.khatmahStart) return 1;
+    const a = new Date(S.khatmahStart), b = new Date();
+    a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0);
+    return Math.round((b - a) / 86400000) + 1;
+  }
+  /** What hiding the words draws on page p (scale s, page w×h): paper over the lines, a faint bar where each hidden
+   *  word was, then the page's ink again where words are shown (the verse numbers, those revealed) and faintly for the
+   *  hints. Returns the html and the columns shown, so the name of Allah stays red only there. */
+  function hiddenLayers(p, s, w, h, mask) {
+    const W = wordsOn(p);
+    if (!W) return { html: "", shown: null };
+    const px = v => (v * s).toFixed(1);
+    const lines = Object.keys(W.lines).map(Number);
+    let left = Infinity, right = -Infinity;
+    W.g.forEach(g => { left = Math.min(left, g.x); right = Math.max(right, g.x + g.w); });
+    left -= 8; right += 8;
+    const band = {};
+    lines.forEach(l => {
+      const r = W.lines[l], up = W.lines[l - 1], dn = W.lines[l + 1];
+      band[l] = [up ? (up[1] + r[0]) / 2 : r[0] - 22, dn ? (r[1] + dn[0]) / 2 : r[1] + 10];
+    });
+    let html = "";
+    // One sheet per line, each a pixel taller so no seam shows between them.
+    lines.forEach(l => { html += `<i class="mm" style="left:${px(left)}px;top:${px(band[l][0])}px;width:${px(right - left)}px;height:${((band[l][1] - band[l][0]) * s + 1).toFixed(1)}px"></i>`; });
+    const shown = [], hints = [];
+    W.g.forEach(g => {
+      const b = band[g.line], col = [g.x - 1, b[0], g.w + 2, b[1] - b[0]];
+      if (g.marker || g.pos <= (U.revealed[g.k] || 0)) shown.push(col);
+      else if (S.memoHint && g.pos === 1) hints.push(col);
+      else {
+        const r = W.lines[g.line], bh = Math.max((r[1] - r[0]) * 0.16, 6), mid = (r[0] + r[1]) / 2;
+        html += `<i class="mbar" style="left:${px(g.x + 2)}px;top:${px(mid - bh / 2)}px;width:${px(Math.max(g.w - 4, 1))}px;height:${px(bh)}px"></i>`;
+      }
+    });
+    const cut = (c, cls) => `<i class="${cls}" style="left:${px(c[0])}px;top:${px(c[1])}px;width:${px(c[2])}px;height:${px(c[3])}px">`
+      + `<b style="left:${px(-c[0])}px;top:${px(-c[1])}px;width:${w}px;height:${h}px;${mask}"></b></i>`;
+    html += shown.map(c => cut(c, "mshow")).join("") + hints.map(c => cut(c, "mshow mhint")).join("");
+    return { html, shown };
   }
 
   // ───────────── Translation and tafsir (the same sources as the other apps, fetched per surah) ─────────────
@@ -373,6 +474,7 @@
       ${iconBtn("t-text", "textmode", U.mode === "mushaf" ? "book-open-text" : "book-open", U.mode === "mushaf" ? t("Translation & Tafsir") : t("Mushaf"), U.mode === "text")}
       ${iconBtn("t-subj", "subjects", "palette", t("Subjects"), S.subjects)}
       ${iconBtn("t-mark", "bookmark", isBookmarked() ? "bookmark-simple-fill" : "bookmark-simple", t("Bookmark"), isBookmarked())}
+      ${iconBtn("t-memo", "memorise", S.memoHide ? "eye-slash" : "brain", t("Memorise"), S.memoHide)}
       ${iconBtn("t-dual", "dual", "book-open", t("Two pages"), S.dual)}
       ${iconBtn("t-full", "full", "arrows-out", t("Full screen"))}
       ${iconBtn("t-set", "settings", "gear-six", t("Settings"))}
@@ -403,6 +505,7 @@
   // The pages, laid out in layoutPages() once the space is known.
   function reader() {
     const hint = U.full && !U.ayahMode ? t("Back: leave full screen") : U.ayahMode ? t("◀ ▶ move between verses · OK: options · Back: done")
+      : S.memoHide ? t("OK: reveal the next word · ◀ ▶ turn the pages · ▲ top bar · ▼ player")
       : t("◀ ▶ turn the pages · OK: choose a verse · ▲ top bar · ▼ player");
     return `<div id="reader" class="f style-${S.style}${S.subjects ? " with-key" : ""}" data-k="reader" data-act="reader" tabindex="0">
       ${S.subjects ? `<div class="keybar">${subjectKey()}</div>` : ""}
@@ -436,15 +539,21 @@
       else if (S.subjects) { const sj = subjectOf(k); if (sj) { cls = "subject"; style = `background:${SUBJECT_COLORS[sj.i % 6]};`; } }
       if (cls) b.r.forEach(r => { hl += `<i class="hl ${cls}" style="${style}${rect(r, 3, 2)}"></i>`; });
     });
+    const hidden = S.memoHide ? hiddenLayers(p, s, w, h, mask) : { html: "", shown: null };
+    // With the words hidden, only the names of Allah still showing are red.
+    const showing = r => !hidden.shown || hidden.shown.some(c => r[0] + r[2] / 2 >= c[0] && r[0] + r[2] / 2 <= c[0] + c[2] && r[1] + r[3] / 2 >= c[1] && r[1] + r[3] / 2 <= c[1] + c[3]);
     let allah = "";
-    if (S.style === "coloured") {
-      (D.allah[p] || []).forEach(r => {
+    if (S.style === "coloured" && !S.allahBlack) {
+      (D.allah[p] || []).filter(showing).forEach(r => {
         const x = r[0] * s - 1, y = r[1] * s - 2;
         allah += `<i class="allah" style="${rect(r, 1, 2)}"><b style="left:${(-x).toFixed(1)}px;top:${(-y).toFixed(1)}px;width:${w}px;height:${h}px;${mask}"></b></i>`;
       });
     }
+    // Dimming the verses but the one recited.
+    let dim = "";
+    if (S.memoDim && A.current) (D.boxes[p] || []).forEach(b => { if (key(b.s, b.a) !== A.current) b.r.forEach(r => { dim += `<i class="mdim" style="${rect(r, 2, 1)}"></i>`; }); });
     const marked = S.bookmarks.indexOf(p) >= 0;
-    return `<div class="pg" data-page="${p}"><div class="paper" style="width:${w}px;height:${h}px">${hl}<div class="ink" style="${mask}"></div>${allah}</div>
+    return `<div class="pg" data-page="${p}"><div class="paper" style="width:${w}px;height:${h}px">${hl}<div class="ink" style="${mask}"></div>${hidden.html}${allah}${dim}</div>
       ${marked || S.style === "coloured" ? `<span class="ribbon ${marked ? "marked" : ""} ${outerRight ? "r" : "l"}"></span>` : ""}</div>`;
   }
 
@@ -490,7 +599,7 @@
   // The player: previous verse, play, next verse, what is recited, the recitation options.
   function dock() {
     const now = A.current ? `<span class="wave${A.playing ? " on" : ""}">${icon("waveform")}</span><span class="np"><b class="np-title">${esc(ayahTitle(A.current))}</b><small>${esc(reciterName())}</small></span>`
-      : `<span class="np muted">${A.error ? `<span class="err">${t("Couldn't play the recitation. Check the connection.")}</span>` : t("OK on the pages: choose a verse · ▶‖ to recite")}</span>`;
+      : `<span class="np muted">${A.error ? `<span class="err">${t("Couldn't play the recitation. Check the connection.")}</span>` : t(S.memoHide ? "OK on the pages: reveal the next word · ▶‖ to recite" : "OK on the pages: choose a verse · ▶‖ to recite")}</span>`;
     return `<div class="transport" dir="ltr">${iconBtn("d-prev", "skip:-1", "skip-back-fill", t("Previous verse"), false, !A.current)}
       ${btn("d-play", "play", icon(A.current && A.playing ? "pause-fill" : "play-fill"), "play-btn", `aria-label="${t("Play")}"`)}
       ${iconBtn("d-next", "skip:1", "skip-forward-fill", t("Next verse"), false, !A.current)}</div>
@@ -516,12 +625,40 @@
         + row("s-style", "pick:style", t("Page style"), t({ coloured: "Coloured", classic: "Classic", night: "Night" }[S.style]))
         + toggle("s-dual", "dual", t("Two pages side by side"), S.dual)
         + toggle("s-subj", "subjects", t("Colour each subject"), S.subjects)
+        + toggle("s-allah", "memo:allah", t("The name of Allah in black"), S.allahBlack)
         + '<div class="gap"></div>'
         + row("s-tr", "pick:translation", t("Translation"), esc(edition(S.translation).title))
         + row("s-tf", "pick:tafsir", t("Tafsir"), esc(edition(S.tafsir).title))
         + '<div class="gap"></div>'
         + btn("s-help", "help", t("How to use the remote"), "row-btn") + btn("s-open", "opening", t("Opening page"), "row-btn");
       return `<div class="sheet"><h2>${t("Settings")}</h2><div class="rows scroll" id="setlist">${rows}</div><p class="foot">${t("Version %s", D.version)}</p></div>`;
+    }
+    if (m.type === "memorise") {
+      const sect = title => `<div class="sect">${title}</div>`;
+      rows = toggle("m-hide", "memo:hide", t("Hide the words"), S.memoHide)
+        + (S.memoHide ? toggle("m-hint", "memo:hint", t("First word as a hint"), S.memoHint)
+          + btn("m-all", "memo:showall", t("Show the whole page"), "row-btn") + btn("m-none", "memo:hideall", t("Hide them all again"), "row-btn") : "")
+        + toggle("m-dim", "memo:dim", t("Dim the other verses while reciting"), S.memoDim)
+        + toggle("m-allah", "memo:allah", t("The name of Allah in black"), S.allahBlack)
+        + sect(t("Khatmah plan"));
+      const portion = S.khatmahDays ? nextPortion() : null;
+      if (portion) {
+        rows += `<div class="info">${t("Day %d of %d", khatmahDay(), S.khatmahDays)} · ${t("%d pages a day", pagesPerDay())}</div>`
+          + btn("m-read", "page:" + portion[0], t("Read pages %d to %d", portion[0], portion[1]), "row-btn")
+          + btn("m-done", "memo:done", t("Today's portion is read"), "row-btn")
+          + btn("m-stop", "memo:stop", t("Stop the plan"), "row-btn");
+      } else {
+        if (S.khatmahDays) rows += `<div class="info">${t("Khatmah complete, may Allah accept it.")}</div>`;
+        rows += KHATMAH.map(d => btn("m-k" + d, "memo:khatmah:" + d, t("Finish the Quran in %d days", d), "row-btn")).join("");
+      }
+      const due = dueToday();
+      if (due.length) {
+        rows += sect(t("To revise today")) + due.map(n => btn("m-due" + n, "memo:revised:" + n,
+          `<span class="grow">${num(n)}. ${esc(surahName(n))}</span><span class="val">${t("Mark as revised")}</span>`, "row-btn")).join("");
+      }
+      rows += sect(t("Surahs memorised")) + SURAHS.map(x => btn("m-s" + x.n, "memo:cycle:" + x.n,
+        `<span class="dot st${surahState(x.n)}"></span><span class="grow">${num(x.n)}. ${esc(surahName(x.n))}</span><span class="val">${t(SURAH_STATES[surahState(x.n)])}</span>`, "row-btn")).join("");
+      return `<div class="sheet"><h2>${t("Memorisation")}</h2><div class="rows scroll" id="memolist">${rows}</div><p class="foot">${t("OK on a surah changes its state")}</p></div>`;
     }
     if (m.type === "recitation") {
       rows = row("r-reciter", "pick:reciter", t("Reciter"), esc(reciterName()))
@@ -696,6 +833,7 @@
       const hit = (D.boxes[p] || []).filter(b => b.r.some(q => x >= q[0] - 6 && x <= q[0] + q[2] + 6 && y >= q[1] - 10 && y <= q[1] + q[3] + 10))[0];
       if (hit) {
         const k = key(hit.s, hit.a);
+        if (S.memoHide && !U.ayahMode) { revealNext(k); render("reader"); return; }
         if (U.ayahMode && U.selected === k) { open({ type: "actions" }); return; }
         U.selected = k; U.ayahMode = true; render("reader"); return;
       }
@@ -709,15 +847,35 @@
     switch (name) {
       case "none": return;
       case "reader":
-        if (U.ayahMode) open({ type: "actions" }); else { startAyahMode(); render("reader"); }
+        if (U.ayahMode) open({ type: "actions" });
+        else if (S.memoHide) { revealNextInView(); render("reader"); }
+        else { startAyahMode(); render("reader"); }
         return;
+      case "memorise": open({ type: "memorise" }); return;
+      case "memo": {
+        const sub = arg.split(":"), n = +sub[1];
+        switch (sub[0]) {
+          case "hide": S.memoHide = !S.memoHide; U.revealed = {}; U.ayahMode = false; break;
+          case "hint": S.memoHint = !S.memoHint; break;
+          case "dim": S.memoDim = !S.memoDim; break;
+          case "allah": S.allahBlack = !S.allahBlack; break;
+          case "showall": revealAll(true); U.modals = []; render("reader"); return;
+          case "hideall": revealAll(false); U.modals = []; render("reader"); return;
+          case "khatmah": S.khatmahDays = n; S.khatmahStart = Date.now(); S.khatmahDone = 0; break;
+          case "done": S.khatmahDone++; break;
+          case "stop": S.khatmahDays = null; S.khatmahStart = null; S.khatmahDone = 0; break;
+          case "revised": S.revisedOn[n] = Date.now(); break;
+          case "cycle": { const st = (surahState(n) + 1) % 3; if (st) S.surahStates[n] = st; else delete S.surahStates[n]; break; }
+        }
+        save(); break;
+      }
       case "lang": setLanguage(arg); break;
       case "begin": U.dedication = false; if (!S.helpSeen) { S.helpSeen = true; save(); U.modals.push({ type: "help", from: "reader" }); } break;
       case "continue-listening": U.dedication = false; if (S.lastAyah) { go(PAGE_OF[S.lastAyah]); recite(S.lastAyah); return; } break;
       case "start-over": go(1); U.dedication = false; break;
       case "sidebar": U.sidebar = !U.sidebar; break;
       case "sidetab": U.sideTab = arg; render("tab-" + arg); return;
-      case "page": go(+arg); U.ayahMode = false; if (U.mode !== "mushaf") U.mode = "mushaf"; render("reader"); return;
+      case "page": go(+arg); U.ayahMode = false; U.modals = []; U.revealed = {}; if (U.mode !== "mushaf") U.mode = "mushaf"; render("reader"); return;
       case "turn": turn(+arg > 0); break;
       case "textmode": toggleTextMode(); render(U.mode === "text" ? "t-text" : "reader"); return;
       case "subjects": S.subjects = !S.subjects; save(); break;
@@ -784,6 +942,17 @@
       case "help": U.modals.push({ type: "help" }); break;
       case "bookmarks": U.sideTab = "bookmarks"; S.bookmarks = [3, 50, 106, 293, 582]; break;
       case "exit": U.exitAsk = true; break;
+      // Memorisation (page 50: Al Imran's first verses, three names of Allah).
+      case "memo-red": S.page = 50; break;
+      case "memo-black": S.page = 50; S.allahBlack = true; break;
+      case "memo-hidden": S.page = 50; S.memoHide = true; break;
+      case "memo-revealed": S.page = 50; S.memoHide = true; U.revealed = { "3:1": 9, "3:2": 9, "3:3": 4 }; break;
+      case "memo-hint": S.page = 50; S.memoHide = true; S.memoHint = true; U.revealed = { "3:1": 9, "3:2": 2 }; break;
+      case "memo-dim": S.page = 50; S.memoDim = true; Object.assign(A, { current: "3:5", playing: true }); break;
+      case "memorise":
+        S.page = 50; Object.assign(S, { surahStates: { 1: 2, 112: 2, 113: 2, 114: 2, 67: 1, 36: 1 }, revisedOn: { 112: Date.now() - 9 * 86400000 },
+          khatmahDays: 30, khatmahStart: Date.now() - 3 * 86400000, khatmahDone: 2 });
+        U.modals.push({ type: "memorise" }); break;
     }
     if (p) S.page = p;
   } else loadMeta();

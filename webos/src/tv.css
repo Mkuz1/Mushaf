@@ -232,3 +232,22 @@ html[dir="rtl"] .vnum { left: auto; right: 20px; }
 .orn > * + * { -webkit-margin-start: 12px; }
 .langs > * + * { -webkit-margin-start: 12px; }
 .starts > * + * { -webkit-margin-start: 24px; }
+
+/* Memorisation (Memorise.swift): the paper over the hidden lines, a faint bar per hidden word, the ink again where
+   words are shown, the hint at a quarter, the other verses dimmed while reciting. */
+.paper { --sheet: var(--parchment); }
+.style-classic .paper { --sheet: var(--paper-light); }
+.style-night .paper { --sheet: var(--night); }
+.mm { position: absolute; background: var(--sheet); }
+.mbar { position: absolute; border-radius: 3px; background: rgba(120, 100, 60, .16); }
+.style-night .mbar { background: rgba(255, 255, 255, .10); }
+.mshow { position: absolute; overflow: hidden; }
+.mshow b { position: absolute; background: #000; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.style-night .mshow b { background: rgba(255, 255, 255, .9); }
+.mshow.mhint { opacity: .28; }
+.mdim { position: absolute; background: var(--sheet); opacity: .7; }
+.sect { color: var(--gold); font-size: 22px; font-weight: 600; letter-spacing: .04em; padding: 18px 26px 4px; flex: none; }
+.info { color: var(--muted); font-size: 22px; padding: 4px 26px 8px; flex: none; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--muted); flex: none; }
+.dot.st1 { background: var(--gold); border-color: var(--gold); }
+.dot.st2 { background: var(--recited); border-color: var(--recited); }
