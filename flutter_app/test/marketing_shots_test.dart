@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -15,6 +16,8 @@ import 'package:quran_reader_hd/data/page_words.dart';
 import 'package:quran_reader_hd/main.dart';
 import 'package:quran_reader_hd/ui/dock.dart';
 import 'package:quran_reader_hd/ui/home.dart';
+import 'package:quran_reader_hd/ui/memorise.dart';
+import 'package:quran_reader_hd/ui/memorise_screens.dart';
 import 'package:quran_reader_hd/ui/page_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -99,6 +102,26 @@ const _captions = <String, List<(String, String)>>{
     ('Full-screen reading', 'Just the page — tap it for the controls'),
     ('القراءة بملء الشاشة', 'الصفحة وحدها — اضغطها لإظهار الأزرار'),
     ('Lecture plein écran', 'Rien que la page — touchez-la pour les commandes'),
+  ],
+  'memorise': [
+    ('Memorise word by word', 'Hide the verses, reveal them word by word, mark your mistakes'),
+    ('احفظ بإخفاء الكلمات', 'أخفِ الآيات واكشفها كلمةً كلمة، وعلّم على أخطائك'),
+    ('Mémorisez mot par mot', 'Cachez les versets, dévoilez-les mot par mot, notez vos erreurs'),
+  ],
+  'subjects': [
+    ('Colour by subject', 'Each passage in its own colour, with its title above the page'),
+    ('تلوين بحسب الموضوع', 'كل مقطع بلونه، وعنوانه فوق الصفحة'),
+    ('Couleurs par thème', 'Chaque passage dans sa couleur, avec son titre au-dessus de la page'),
+  ],
+  'plan': [
+    ('Track your hifz', 'Surahs memorised, what to revise today, and a khatmah plan'),
+    ('تابع حفظك', 'السور المحفوظة، وما تراجعه اليوم، وخطة لختم القرآن'),
+    ('Suivez votre hifz', "Sourates apprises, ce qu'il faut réviser aujourd'hui, et un plan de khatma"),
+  ],
+  'khatmah': [
+    ('Plan your khatmah', 'Finish the Quran in 7 to 60 days, with a daily portion and reminder'),
+    ('خطّط لختمتك', 'اختم القرآن في ٧ إلى ٦٠ يومًا، بورد يومي وتذكير'),
+    ('Planifiez votre khatma', 'Terminez le Coran en 7 à 60 jours, avec une portion et un rappel quotidiens'),
   ],
   'night': [
     ('Night mode', 'Gentle on the eyes after dark'),
@@ -285,6 +308,9 @@ void main() {
       model.update(() => model.mode = ReadingMode.mushaf);
     }
     await done();
+    await pumpApp(tester, phone, saved: {'lastPage': 2});
+    await _featureShots(tester, capture, '', phoneRatio);
+    await done();
 
     // Full screen, with the controls shown by a tap.
     await pumpApp(tester, phone, saved: {'fullScreen': true, 'lastPage': 1});
@@ -341,7 +367,7 @@ void main() {
 
     const portrait = Size(1080, 1920);
     var n = 0;
-    for (final key in ['mushaf', 'recitation', 'repeat', 'translation', 'index', 'fullscreen', 'night']) {
+    for (final key in ['mushaf', 'recitation', 'memorise', shots.containsKey('translation') ? 'translation' : 'khatmah', 'subjects', 'plan', 'night']) {
       if (!shots.containsKey(key)) continue;
       await compose('phone', '${++n}-$key', portrait,
           _Poster(caption: _caption(key), child: _Phone(shots[key]!, width: 760)));
@@ -434,6 +460,11 @@ Future<void> _appleImages(WidgetTester tester, _Pump pumpApp, _Capture capture, 
       await capture('$prefix-fullscreen', ratio);
       await done();
     }
+    if (prefix == 'iphone' || prefix == 'ipad') {
+      await pumpApp(tester, size, saved: {'lastPage': 2});
+      await _featureShots(tester, capture, '$prefix-', ratio);
+      await done();
+    }
     final spread = prefix == 'ipad' || prefix == 'duo-inner';
     await pumpApp(tester, size, dark: true, saved: {'theme': 'night', 'lastPage': spread ? 1 : 2});
     await capture('$prefix-night', ratio);
@@ -442,7 +473,7 @@ Future<void> _appleImages(WidgetTester tester, _Pump pumpApp, _Capture capture, 
 
   // iPhone: 1320 × 2868, composed at 1080 wide.
   var n = 0;
-  for (final key in ['mushaf', 'recitation', 'repeat', 'translation', 'index', 'fullscreen', 'night']) {
+  for (final key in ['mushaf', 'recitation', 'memorise', 'translation', 'subjects', 'plan', 'khatmah', 'repeat', 'index', 'night']) {
     final shot = shots['iphone-$key'];
     if (shot == null) continue;
     await compose('iphone', '${++n}-$key', const Size(1080, 1080 * 2868 / 1320),
@@ -472,7 +503,7 @@ Future<void> _appleImages(WidgetTester tester, _Pump pumpApp, _Capture capture, 
   }
   // iPad: 2064 × 2752, the landscape iPad under the caption.
   n = 0;
-  for (final key in ['mushaf', 'recitation', 'translation', 'repeat', 'night']) {
+  for (final key in ['mushaf', 'recitation', 'memorise', 'translation', 'subjects', 'plan', 'repeat', 'night']) {
     final shot = shots['ipad-$key'];
     if (shot == null) continue;
     await compose('ipad', '${++n}-$key', const Size(1080, 1440),
@@ -698,4 +729,41 @@ Future<void> settle(WidgetTester tester) async {
     });
     await tester.pump(const Duration(milliseconds: 400));
   }
+}
+
+
+/// The memorisation and subject-colour features (1.12.0), on the device already pumped at Al-Baqara's first page.
+Future<void> _featureShots(WidgetTester tester, _Capture capture, String prefix, double ratio) async {
+  final m = model.memo;
+  m.setHideWords(true);
+  m.revealed = {const AyahKey(2, 1): 9, const AyahKey(2, 2): 9, const AyahKey(2, 3): 3};
+  m.update(() {
+    m.hintFirstWord = true;
+    m.markMistakes = true;
+    m.mistakes = {const WordRef(AyahKey(2, 2), 2)};
+  });
+  await capture('${prefix}memorise', ratio);
+  m.setHideWords(false);
+  m.update(() {
+    m.hintFirstWord = false;
+    m.markMistakes = false;
+    m.mistakes = {};
+  });
+  model.update(() => model.showSubjects = true);
+  await capture('${prefix}subjects', ratio);
+  model.update(() => model.showSubjects = false);
+  m.setState(1, SurahState.memorised);
+  m.setState(2, SurahState.revising);
+  for (final s in [18, 36, 55, 56, 67, 78, 112, 113, 114]) {
+    m.setState(s, SurahState.memorised);
+  }
+  unawaited(showMemorisationMap(tester.element(find.byType(Home))));
+  await capture('${prefix}plan', ratio);
+  Navigator.of(tester.element(find.byType(Home))).popUntil((r) => r.isFirst);
+  await settle(tester);
+  m.startKhatmah(30);
+  unawaited(showKhatmah(tester.element(find.byType(Home))));
+  await capture('${prefix}khatmah', ratio);
+  Navigator.of(tester.element(find.byType(Home))).popUntil((r) => r.isFirst);
+  await settle(tester);
 }
