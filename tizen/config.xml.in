@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Samsung TV (Tizen) package config; build.js fills in @VERSION@. -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://www.mushafapp.com/tizen" version="@VERSION@" viewmodes="maximized">
+    <tizen:application id="MushafMK01.Mushaf" package="MushafMK01" required_version="4.0"/>
+    <tizen:profile name="tv-samsung"/>
+    <name>Mushaf — Madinah Quran</name>
+    <description>The Madinah Mushaf, 604 printed pages, recitation verse by verse by 26 reciters, translation and tafsir, on the TV.</description>
+    <author href="https://www.mushafapp.com" email="mkoussa1989@gmail.com">MK Apps</author>
+    <icon src="tizen-icon.png"/>
+    <content src="index.html"/>
+    <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+    <access origin="*" subdomains="true"/>
+    <tizen:privilege name="http://tizen.org/privilege/internet"/>
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+    <tizen:metadata key="http://samsung.com/tv/metadata/prelaunch.support" value="false"/>
+</widget>

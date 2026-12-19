@@ -7,7 +7,12 @@
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..");
 const FHD = process.argv.includes("--fhd");
-const WEB = path.join(ROOT, "website"), SRC = path.join(__dirname, "src"), OUT = path.join(__dirname, FHD ? "dist-fhd" : "dist");
+// `node build.js --tizen` makes ../tizen/dist/, the Samsung TV (Tizen) app: the same screens and data, with
+// ../tizen/tizen.js (remote keys, exit) in place of LG's webOSTV.js and a config.xml in place of appinfo.json.
+const TIZEN = process.argv.includes("--tizen");
+const TZ = path.join(ROOT, "tizen");
+const WEB = path.join(ROOT, "website"), SRC = path.join(__dirname, "src");
+const OUT = TIZEN ? path.join(TZ, "dist") : path.join(__dirname, FHD ? "dist-fhd" : "dist");
 const version = (fs.readFileSync(path.join(ROOT, "flutter_app", "pubspec.yaml"), "utf8").match(/^version:\s*([\d.]+)/m) || [])[1];
 if (!version) throw new Error("no version in flutter_app/pubspec.yaml");
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -69,9 +74,11 @@ for (const f of fs.readdirSync(path.join(__dirname, "icons"))) {
   fs.writeFileSync(path.join(OUT, "app.js"), out.code);
 
   const html = fs.readFileSync(path.join(SRC, "index.html"), "utf8");
-  fs.writeFileSync(path.join(OUT, "index.html"), FHD ? html.replace("width=1920, height=1080", "width=1280, height=720") : html);
+  fs.writeFileSync(path.join(OUT, "index.html"), FHD ? html.replace("width=1920, height=1080", "width=1280, height=720")
+    : TIZEN ? html.replace('<script src="webOSTV.js"></script>', '<script src="tizen.js"></script>') : html);
   fs.copyFileSync(path.join(SRC, "tv.css"), path.join(OUT, "tv.css"));
-  fs.copyFileSync(path.join(__dirname, "lib", "webOSTV.js"), path.join(OUT, "webOSTV.js"));   // LG's library (Apache 2.0)
+  if (TIZEN) fs.copyFileSync(path.join(TZ, "tizen.js"), path.join(OUT, "tizen.js"));
+  else fs.copyFileSync(path.join(__dirname, "lib", "webOSTV.js"), path.join(OUT, "webOSTV.js"));   // LG's library (Apache 2.0)
   const fonts = [[path.join(ROOT, "flutter_app", "assets", "fonts", "AmiriQuran-Regular.ttf"), "amiri_quran.ttf"],
     [path.join(ROOT, "flutter_app", "assets", "fonts", "Amiri-Regular.ttf"), "amiri_regular.ttf"],
     [path.join(ROOT, "flutter_app", "assets", "fonts", "Amiri-Bold.ttf"), "amiri_bold.ttf"]]
@@ -84,6 +91,12 @@ for (const f of fs.readdirSync(path.join(__dirname, "icons"))) {
     pages++;
   }
   for (const f of ["icon.png", "largeIcon.png"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, f));
+  if (TIZEN) {
+    fs.copyFileSync(path.join(TZ, "assets", "icon-512x423.png"), path.join(OUT, "tizen-icon.png"));
+    fs.writeFileSync(path.join(OUT, "config.xml"), fs.readFileSync(path.join(TZ, "config.xml.in"), "utf8").replace("@VERSION@", version));
+    console.log(`tizen/dist/ ready (1920x1080): Mushaf ${version}, ${pages} pages, ${Object.keys(text).length} verses`);
+    return;
+  }
   fs.copyFileSync(path.join(__dirname, "assets", FHD ? "splash-1280x720.png" : "splash.png"), path.join(OUT, "splash.png"));
 
   const appinfo = {

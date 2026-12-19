@@ -268,7 +268,7 @@
 
   // ───────────── Screens ─────────────
   const app = document.getElementById("app");
-  const exitApp = () => { stopRecitation(); window.close(); };
+  const exitApp = () => { stopRecitation(); if (window.TV_EXIT) window.TV_EXIT(); else window.close(); };   // TV_EXIT: Samsung (tizen/tizen.js)
 
   function render(focusKey) {
     document.documentElement.lang = lang;
@@ -630,14 +630,15 @@
     // The TV's own behaviour (webOSTV.js): its exit popup on webOS 6 and later, the Home launcher before.
     // Elsewhere (a browser, for testing) the app's own popup.
     if (window.PalmSystem && window.webOS && webOS.platformBack) { stopRecitation(); webOS.platformBack(); return; }
+    // Samsung TVs (Tizen): the app's own popup too; Leave closes the app.
     U.exitAsk = true; render();
   }
   function open(m) { m.from = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null; U.modals.push(m); render(); }
 
-  const KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BACKSPACE: 8, PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412, CH_UP: 33, CH_DOWN: 34 };
+  const KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, BACK_TIZEN: 10009, ESC: 27, BACKSPACE: 8, PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412, CH_UP: 33, CH_DOWN: 34, CH_UP_TIZEN: 427, CH_DOWN_TIZEN: 428 };
   document.addEventListener("keydown", e => {
     const a = document.activeElement, k = e.keyCode;
-    if (k === KEY.BACK || k === KEY.ESC || k === KEY.BACKSPACE) { e.preventDefault(); back(); return; }
+    if (k === KEY.BACK || k === KEY.BACK_TIZEN || k === KEY.ESC || k === KEY.BACKSPACE) { e.preventDefault(); back(); return; }
     const free = !U.dedication && !U.modals.length && !U.exitAsk;
     if (k === KEY.PLAY || k === KEY.PAUSE || k === KEY.PLAYPAUSE) {
       e.preventDefault();
@@ -648,7 +649,8 @@
     }
     if (k === KEY.STOP) { e.preventDefault(); if (A.current) stopRecitation(); return; }
     if (k === KEY.FF || k === KEY.RW) { e.preventDefault(); skip(k === KEY.FF); render(); return; }
-    if ((k === KEY.CH_UP || k === KEY.CH_DOWN) && free && U.mode === "mushaf") { e.preventDefault(); turn(k === KEY.CH_UP); render(); return; }
+    const chUp = k === KEY.CH_UP || k === KEY.CH_UP_TIZEN, chDown = k === KEY.CH_DOWN || k === KEY.CH_DOWN_TIZEN;
+    if ((chUp || chDown) && free && U.mode === "mushaf") { e.preventDefault(); turn(chUp); render(); return; }
     const dirs = { 37: "left", 38: "up", 39: "right", 40: "down" };
     if (dirs[k]) {
       e.preventDefault();
@@ -666,6 +668,8 @@
       if (!a.disabled && a.dataset.act) act(a.dataset.act);
     }
   });
+  // The app goes to the background (Home, Source, another app): the recitation pauses.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && A.current && A.playing) { togglePause(); render(); } });
   // The Magic Remote: the pointer focuses, a click presses, the wheel turns the pages or scrolls a list.
   app.addEventListener("mouseover", e => {
     const el = e.target.closest && e.target.closest(".f");
