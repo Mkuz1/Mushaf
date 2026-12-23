@@ -93,7 +93,7 @@ for (const f of fs.readdirSync(path.join(__dirname, "icons"))) {
   for (const f of ["icon.png", "largeIcon.png"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, f));
   if (TIZEN) {
     fs.copyFileSync(path.join(TZ, "assets", "icon-512x423.png"), path.join(OUT, "tizen-icon.png"));
-    fs.writeFileSync(path.join(OUT, "config.xml"), fs.readFileSync(path.join(TZ, "config.xml.in"), "utf8").replace("@VERSION@", version));
+    fs.writeFileSync(path.join(OUT, "config.xml"), fs.readFileSync(path.join(TZ, "config.xml.in"), "utf8").split("@VERSION@").join(version));
     console.log(`tizen/dist/ ready (1920x1080): Mushaf ${version}, ${pages} pages, ${Object.keys(text).length} verses`);
     return;
   }
