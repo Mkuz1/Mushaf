@@ -1,6 +1,6 @@
 # Mushaf (Mus'haf): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-19._
+_Source of truth for this app's claude.ai chat. As of 2026-12-24._
 
 صدقة جارية. Madinah Mus'haf reader (King Fahd, Hafs, 604 pages).
 
@@ -20,6 +20,7 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-19._
 
 ## Recent changes
 
+- 2026-12-24: **iPhone Duo** (Mohamad: make every live app work on it and say so on the App Store). Tested in the iPhone Duo simulator. Fixed: the verse panel's close button sat under the clock, and the reader showed the wrong page (25 instead of 50) when the panel switched it from two pages to one (new `test/fold_test.dart`). The repo's App Store text had lost the iPhone Duo line that the live page has; it is back in EN, AR and FR. Not released: the fix needs the next App Store version, and the Duo screenshots and text go with it.
 - 2026-12-23: **Samsung TV: SUBMITTED to Samsung Seller Office** (Mohamad asked to publish; Seller Office app id 3202612053562), US only (Public seller), 46 model groups 2022-2026 TVs incl. licensed (LIC) models, free, optional update, release with minor defects allowed, rollout 100% once Samsung's verification passes. Rating ALL, Lifestyle, no login needed.
 - 2026-12-23: **Samsung TV: fix the package version + Samsung certificate.** Seller Office's pre-test rejected the first upload: `config.xml` still said `version="@VERSION@"` because the build replaced only the first `@VERSION@` (the one in the comment). The build now replaces every one, and `tizen/test.js` checks the version is a number. Mohamad made a Seller Office account (Public seller, US only) and a Samsung author certificate (profile "MKApps", Samsung VD Author CA, valid to 2027-12-23, backed up in ~/keys/samsung-tv-MKApps on his Mac); the Tizen-CA certificate from 12-19 is not used (that CA expires 2027-01-01). Packages are signed on his Mac.
 - 2026-12-19: **Samsung TV (Tizen) version ready** (Mohamad asked for Azkar, Mushaf and MK IPTV on Samsung TVs, nothing submitted without his permission): `tizen/` builds the LG app for Tizen (`node webos/build.js --tizen`: `tizen.js` registers the media and channel keys and closes the app, `config.xml` instead of `appinfo.json`); the shared `webos/src/tv.js` now also takes Back 10009 and Channel 427/428 and pauses the recitation when the app goes to the background (LG too). Tests: `webos/test.js ../tizen/dist` (all pass) + `tizen/test.js`; CI `tizen.yml`. Signed `MushafMK01.Mushaf_1.12.0.wgt`, listing and images in `store/samsung/`.
