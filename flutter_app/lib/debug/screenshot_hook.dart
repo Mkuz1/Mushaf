@@ -7,7 +7,7 @@ import '../app_model.dart';
 import '../core/l10n.dart';
 
 /// Simulator screenshots, in debug builds only (ios-assets/duo-capture.sh): a file screenshot.txt in the app's
-/// Documents folder (or the environment) gives MUSHAF_SHOT (reader, recite, text, panel; "dedication" keeps the
+/// Documents folder (or the environment) gives MUSHAF_SHOT (reader, recite, text, panel, khatmah; "dedication" keeps the
 /// opening page), MUSHAF_PAGE and MUSHAF_LANG (en, fr, ar), one KEY=value per line. The app opens that screen
 /// past the opening page, without the first-run offers and prompts.
 Future<void> applyScreenshotHook() async {
@@ -38,6 +38,8 @@ Future<void> applyScreenshotHook() async {
   switch (shot) {
     case 'recite':
       if (first != null) model.audio.play(first);
+    case 'khatmah':
+      model.memo.startKhatmah(30);
     case 'text':
       model.mode = ReadingMode.text;
     case 'panel':

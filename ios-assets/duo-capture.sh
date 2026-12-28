@@ -40,6 +40,7 @@ print(next((t['bundlePath'] for t in d if t['identifier'] == sys.argv[1]), ''))"
 plutil -p "$BUNDLE/Contents/Resources/profile.plist" 2>&1 | head -150 | tee "$OUT/profile.txt"
 
 xcrun simctl install "$UDID" "$APP" || exit 1
+echo "== Khatmah widget"; "${0:A:h}/widget-shots.sh" "$UDID" "$OUT" || echo "::error::the widget could not be drawn"
 # The phone's own screens (display class 0): the inner and the outer one, not the external-display ports.
 DISPLAYS=($(awk '/UUID:/{u=$2} /Display class: 0/{print u}' "$OUT/displays.txt" | sort -u))
 echo "Display ids: ${DISPLAYS[*]:-none}"
@@ -91,6 +92,10 @@ for posture in outer inner; do
     shot "$lang-$posture-3-text" text 1 $lang
     shot "$lang-$posture-4-panel" panel 2 $lang
     shot "$lang-$posture-5-opening" dedication 1 $lang
+    # Starts a plan and hands it to the widget; what the widget then reads is printed below.
+    shot "$lang-$posture-6-khatmah" khatmah 2 $lang
+    G=$(limit 30 xcrun simctl get_app_container "$UDID" $ID group.com.kousa.mushaf) &&
+      plutil -p "$G/Library/Preferences/group.com.kousa.mushaf.plist" | head -20
   done
 done
 xcrun simctl terminate "$UDID" $ID 2>/dev/null

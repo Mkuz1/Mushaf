@@ -16,6 +16,7 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    KhatmahBridge.shared.start(engineBridge.applicationRegistrar.messenger())
   }
 
   /// Mushaf 1.7 and earlier on iPhone (the SwiftUI app this one replaced) kept the last page, language, reciter and

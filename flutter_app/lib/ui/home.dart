@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_model.dart';
+import '../core/khatmah_widget.dart';
 import '../core/l10n.dart';
 import '../core/quran.dart';
 import '../debug/screenshot_hook.dart';
@@ -56,6 +57,7 @@ class _HomeState extends State<Home> {
     model.reminder.init(onOpen: model.openKahf, onKhatmah: model.openKhatmah).then((opened) {
       if (opened) model.openKahf();
     });
+    KhatmahWidget.listen(model.openKhatmah);
     model.addListener(_controlsChanged);
     Future<void>.delayed(const Duration(seconds: 3), model.updates.check);
   }

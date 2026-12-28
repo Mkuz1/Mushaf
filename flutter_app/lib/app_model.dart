@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio/audio_controller.dart';
 import 'core/friday_reminder.dart';
+import 'core/khatmah_widget.dart';
 import 'core/l10n.dart';
 import 'core/quran.dart';
 import 'core/storage.dart';
@@ -55,6 +56,8 @@ class AppModel extends ChangeNotifier {
     // The daily khatmah reminder runs while a plan has portions left.
     reminder.khatmahActive = memo.khatmahRunning;
     memo.addListener(() => reminder.khatmahChanged(memo.khatmahRunning));
+    memo.addListener(updateKhatmahWidget);
+    Localizer.shared.addListener(updateKhatmahWidget);
     _page = library.lastPage;
     final d = Edition.defaults(Localizer.shared.language);
     translationID = prefs.getString('translation') ?? d.$1;
@@ -254,6 +257,12 @@ class AppModel extends ChangeNotifier {
     update(() {});
   }
 
+  /// The iPhone and iPad widget shows the plan as it is now (KhatmahWidget does nothing elsewhere).
+  void updateKhatmahWidget() => KhatmahWidget.show(memo, where: (page) {
+    final a = firstAyah(page);
+    return a == null ? null : '${surahName(a.sura)} ${localDigits(a.ayah)}';
+  });
+
   /// From the khatmah reminder: the next portion's first page.
   Future<void> openKhatmah() async {
     await ready;
@@ -278,6 +287,7 @@ class AppModel extends ChangeNotifier {
       audio.db = db;
       status = LoadStatus.ready;
       if (!_ready.isCompleted) _ready.complete();
+      updateKhatmahWidget();
       // Sync (when turned on) starts once the book can be opened, so a position from elsewhere can be offered.
       sync.start();
       unawaited(sync.syncNow());

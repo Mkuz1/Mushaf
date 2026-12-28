@@ -124,10 +124,47 @@ class AudioController extends ChangeNotifier {
 
   void changed() => notifyListeners();
 
+  // MARK: Sleep timer
+
+  /// Minutes until the recitation stops by itself; 0 is off, [sleepEndOfSurah] stops where the surah ends.
+  static const sleepEndOfSurah = -1;
+  static const sleepChoices = [0, 15, 30, 45, 60, 90, sleepEndOfSurah];
+  static String sleepLabel(int n) => n == 0
+      ? tr('No timer')
+      : n == sleepEndOfSurah
+      ? tr('End of the surah')
+      : tr('%d minutes', [n]);
+
+  int _sleepTimer = 0;
+  int get sleepTimer => _sleepTimer;
+
+  /// When a timer in minutes runs out. The ayah being recited then is finished first, so nothing is cut short.
+  DateTime? _sleepAt;
+  DateTime? get sleepAt => _sleepAt;
+
+  set sleepTimer(int v) {
+    _sleepTimer = v;
+    _sleepAt = v > 0 ? clock().add(Duration(minutes: v)) : null;
+    notifyListeners();
+  }
+
+  /// The time now; tests move it.
+  @visibleForTesting
+  DateTime Function() clock = DateTime.now;
+
+  bool get _sleepTimeOver => _sleepAt != null && !clock().isBefore(_sleepAt!);
+
+  /// Whether the recitation stops for the night after [key], the next ayah being [next].
+  @visibleForTesting
+  bool sleepsAfter(AyahKey key, AyahKey? next) =>
+      _sleepTimeOver || (_sleepTimer == sleepEndOfSurah && (next == null || next.sura != key.sura));
+
   /// Starts at [key]. Without an explicit [to], the current scope decides where to stop.
   void play(AyahKey key, {AyahKey? to}) {
     final db = this.db;
     if (db == null) return;
+    // Played again after the timer ran out while paused.
+    if (_sleepTimeOver) sleepTimer = 0;
     _start = key;
     if (to != null) {
       _end = maxKey(to, key);
@@ -153,6 +190,8 @@ class AudioController extends ChangeNotifier {
     if (isPlaying) {
       _player.pause();
     } else {
+      // Resumed after the timer ran out while paused: the listener is awake, so it no longer applies.
+      if (_sleepTimeOver) sleepTimer = 0;
       _player.resume();
     }
     isPlaying = !isPlaying;
@@ -166,12 +205,15 @@ class AudioController extends ChangeNotifier {
     isPlaying = false;
     isLoading = false;
     _inBismillah = false;
+    _sleepTimer = 0;
+    _sleepAt = null;
     notifyListeners();
   }
 
   void skip(bool forward) {
     final c = current, db = this.db;
     if (c == null || db == null) return;
+    if (_sleepTimeOver && !isPlaying) sleepTimer = 0;
     final target = forward ? db.next(c) : db.previous(c);
     if (target == null) return;
     _verseCount = 0;
@@ -215,6 +257,7 @@ class AudioController extends ChangeNotifier {
       _load(c, withBismillah: false);
       return;
     }
+    if (_sleepTimeOver) return stop();
     _verseCount++;
     if (_verseCount < verseRepeat) {
       _afterPause(() => _load(c, withBismillah: false));
@@ -222,6 +265,7 @@ class AudioController extends ChangeNotifier {
     }
     _verseCount = 0;
     final next = db.next(c);
+    if (sleepsAfter(c, next)) return stop();
     final end = _end;
     if (next == null || (end != null && c >= end)) {
       _rangeCount++;
