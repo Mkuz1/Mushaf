@@ -190,9 +190,7 @@ class MemoriseBar extends StatelessWidget {
   }
 }
 
-String _num(Object n) => Localizer.shared.language == AppLanguage.arabic
-    ? '$n'.replaceAllMapped(RegExp('[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)])
-    : '$n';
+String _num(Object n) => localDigits(n);
 
 Future<void> _sheet(BuildContext context, WidgetBuilder builder) => showModalBottomSheet(
   context: context,

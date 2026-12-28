@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_model.dart';
+import '../core/khatmah_widget.dart';
 import '../core/l10n.dart';
 import '../core/quran.dart';
 import '../debug/screenshot_hook.dart';
@@ -56,6 +57,7 @@ class _HomeState extends State<Home> {
     model.reminder.init(onOpen: model.openKahf, onKhatmah: model.openKhatmah).then((opened) {
       if (opened) model.openKahf();
     });
+    KhatmahWidget.listen(model.openKhatmah);
     model.addListener(_controlsChanged);
     Future<void>.delayed(const Duration(seconds: 3), model.updates.check);
   }
@@ -469,6 +471,7 @@ class _HomeState extends State<Home> {
     final medium = width >= 760 && vFold == null;
     final compactBar = width < 600;
     final ready = model.status == LoadStatus.ready;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
 
     Widget body;
     if (!ready) {
@@ -549,7 +552,20 @@ class _HomeState extends State<Home> {
           Expanded(child: readerWithDock),
           if (model.showInspector) ...[
             const VerticalDivider(width: 1),
-            SizedBox(width: wide ? 380 : 340, child: Material(child: _inspector(closeInspector))),
+            // The panel sits at the end edge, where iPhone Duo's open screen has the clock and battery: its buttons
+            // stay clear of them.
+            SizedBox(
+              width: (wide ? 380 : 340) + (rtl ? mq.padding.left : mq.padding.right),
+              child: Material(
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  left: rtl,
+                  right: !rtl,
+                  child: _inspector(closeInspector),
+                ),
+              ),
+            ),
           ],
         ]);
       } else {

@@ -342,4 +342,16 @@ const Map<String, (String, String)> stringsTable = {
   'Identical': ('Identique', 'متطابقة'),
   'Record': ('Enregistrer', 'سجّل'),
   'Record again': ('Réenregistrer', 'سجّل مجددًا'),
+  // Sleep timer and the Home Screen widget.
+  'Sleep timer': ('Minuterie de sommeil', 'مؤقت النوم'),
+  'No timer': ('Sans minuterie', 'بلا مؤقت'),
+  'End of the surah': ('Fin de la sourate', 'نهاية السورة'),
+  '%d minutes': ('%d minutes', '%d دقيقة'),
+  'Stops after the ayah recited at %@': ('S’arrête après le verset récité à %@', 'يتوقف بعد الآية المتلوة عند %@'),
+  'Khatmah': ('Khatma', 'الختمة'),
+  'Pages %@–%@': ('Pages %@–%@', 'الصفحات %@–%@'),
+  'From %@': ('Dès %@', 'من %@'),
+  'Day %@ of %@': ('Jour %@ sur %@', 'اليوم %@ من %@'),
+  "Today's portion is read": ('Portion du jour lue', 'قرأت ورد اليوم'),
+  'Open Mushaf to start a khatmah plan.': ('Ouvrez Mushaf pour commencer un plan de khatma.', 'افتح المصحف لبدء خطة ختمة.'),
 };

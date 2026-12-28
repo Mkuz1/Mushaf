@@ -48,3 +48,8 @@ String tr(String english, [List<Object?> args = const []]) {
   });
   return s;
 }
+
+/// [n] in the digits of the interface language.
+String localDigits(Object n) => Localizer.shared.language == AppLanguage.arabic
+    ? '$n'.replaceAllMapped(RegExp('[0-9]'), (m) => '٠١٢٣٤٥٦٧٨٩'[int.parse(m[0]!)])
+    : '$n';

@@ -180,11 +180,13 @@ class AudioBar extends StatelessWidget {
             ),
           if (compact)
             IconButton(
-                onPressed: () => showAudioOptions(context), icon: const Icon(Icons.tune), tooltip: tr('Reciter, scope and repeat'))
+                onPressed: () => showAudioOptions(context),
+                icon: Icon(audio.sleepTimer == 0 ? Icons.tune : Icons.bedtime_outlined),
+                tooltip: tr('Reciter, scope and repeat'))
           else
             TextButton.icon(
               onPressed: () => showAudioOptions(context),
-              icon: const Icon(Icons.tune, size: 18),
+              icon: Icon(audio.sleepTimer == 0 ? Icons.tune : Icons.bedtime_outlined, size: 18),
               label: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 200),
                 child: Text(_summary(reciter, audio), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -310,6 +312,25 @@ class _AudioOptionsState extends State<_AudioOptions> {
                 ),
               ),
               row(tr('Repeat selection'), repeats(audio.rangeRepeat, (v) => audio.rangeRepeat = v)),
+              row(
+                tr('Sleep timer'),
+                DropdownButton<int>(
+                  key: const Key('sleep timer'),
+                  value: audio.sleepTimer,
+                  isExpanded: true,
+                  items: [
+                    for (final n in AudioController.sleepChoices)
+                      DropdownMenuItem(value: n, child: one(AudioController.sleepLabel(n)))
+                  ],
+                  onChanged: (v) => audio.sleepTimer = v!,
+                ),
+              ),
+              if (audio.sleepAt case final at?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(tr('Stops after the ayah recited at %@', [TimeOfDay.fromDateTime(at).format(context)]),
+                      style: Theme.of(context).textTheme.bodySmall),
+                ),
               const Divider(height: 24),
               Align(
                 alignment: AlignmentDirectional.centerStart,

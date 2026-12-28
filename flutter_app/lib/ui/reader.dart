@@ -111,7 +111,7 @@ class _MushafReaderState extends State<MushafReader> {
       model.effectiveDual = dual;
       if (_dual != dual) {
         _controller?.dispose();
-        _controller = PageController(initialPage: _index(model.page, dual));
+        _controller = PageController(initialPage: _index(model.page, dual), keepPage: false);
         _dual = dual;
       }
       final count = dual ? (Quran.pageCount + 1) ~/ 2 : Quran.pageCount;
@@ -153,6 +153,10 @@ class _MushafReaderState extends State<MushafReader> {
                   // Book order: page 1 on the right, later pages slide in from the left.
                   textDirection: TextDirection.ltr,
                   child: PageView.builder(
+                    // A new view for each layout: an existing one keeps its scroll position when the controller
+                    // changes, so going from two pages to one with the reader in place (the verse panel opening
+                    // beside it on iPhone Duo) landed on page 25 instead of 50.
+                    key: ValueKey(dual),
                     controller: _controller,
                     reverse: true,
                     physics: model.swipeEnabled && !_zoomed ? const PageScrollPhysics() : const NeverScrollableScrollPhysics(),
