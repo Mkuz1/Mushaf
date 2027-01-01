@@ -1,6 +1,6 @@
 # Mushaf (Mus'haf): project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-28._
+_Source of truth for this app's claude.ai chat. As of 2027-01-01._
 
 صدقة جارية. Madinah Mus'haf reader (King Fahd, Hafs, 604 pages).
 
@@ -8,18 +8,19 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-28._
 
 | | |
 |---|---|
-| Version | **1.12.0** (build 38; Mac 5, Apple TV 13, Vision Pro 12) **test builds only** on branch `claude/loving-pascal-ity1hl` (memorisation features, tajweed on Flutter), TestFlight internal testers and branch artifacts, not submitted or published anywhere. **1.11.1** (build 34) **in review on every store** since 2026-12-18: App Store (iPhone/iPad 34, Mac 4, Apple TV 12, Vision Pro 11), Google Play production (version code 34, replaced the pending 1.11.0), Microsoft Store; direct downloads live (GitHub v1.11.1 and Mkuz1/Mushaf-releases). 1.11.0 is live on the App Store and Microsoft Store |
+| Version | **1.12.0** (build 38; Mac 5, Apple TV 13, Vision Pro 12), released from `main` since 2026-12-18. **Live**: iPhone/iPad and Google Play (App Store lookup and Play page checked 2027-01-01), Mac and Apple TV (App Store Connect report of 2026-12-19), direct downloads. **Vision Pro: 1.11.0 live, 1.12.0 (build 12) in review** as of the 2026-12-19 report, not rechecked since. Microsoft Store: live, 1.12.0 there not rechecked. On `main` but not released: Khatmah widget, sleep timer, iPhone Duo fix (next version, needs Mohamad's yes) |
 | Platforms | Android (Flutter), iPhone/iPad, Windows, macOS (`MushafMac/`), **Apple TV** (`MushafTV/`), **Apple Vision Pro** (`MushafVision/`), **LG TV / webOS** (`webos/`, 1.12.0 resubmitted to LG 2026-12-30, in LG QA), web reader |
 | LG Content Store | **1.12.0 resubmitted 2026-12-30** (status "App Packaging Request"): 4K + Full HD packages, new solid #17342b icon, new EN/AR/FR/RU descriptions without other companies' names, 3 pretest defects marked resolved. Earlier: rejected at pretest 2026-12-30 (1.11.1) for the icon and "Apple" in the descriptions, fixed in Mushaf#75. Submitted 2026-12-18. App ID `com.koussa.mushaf`, title "Mushaf — Madinah Quran", 1.11.1 packages for 4K (1920×1080) and Full HD (1280×720) TVs; listing EN/AR/FR/RU, screenshots, icon, UX scenario and self-checklist in `store/lgstore/` |
 | Samsung TV | **In Samsung review** (submitted 2026-12-23, US): Tizen web app in `tizen/` (the LG app with Samsung remote keys, `node webos/build.js --tizen`), Samsung TVs 2018+ (Tizen 4.0+), one 1920×1080 package. Tizen app ID `MushafMK01.Mushaf`, version 1.12.0, signed .wgt (~58 MB, the 604 pages bundled). Seller Office listing EN/AR/FR, icons and 4 screenshots in `store/samsung/` |
 | App Store | **Live on iPhone, iPad, Mac, Apple TV and Apple Vision Pro**: id6835142974 (iPhone/iPad approved 2026-12-02; native Mac 1.10.13 shown Ready for Sale in App Store Connect on 2026-12-03; visionOS 1.10.13 approved and Ready for Sale 2026-12-16). The DMG stays as a direct-download alternative |
-| Google Play | **Live**: `com.mushaf.myapp` |
+| Google Play | **Live**: `com.mushaf.myapp`, **1.12.0** in production (public page checked 2027-01-01) |
 | Microsoft Store | **LIVE since 2026-12-16** (https://apps.microsoft.com/detail/9P88QHDM88C8, checked on the US store page): "Mushaf — Madinah Quran" ("Mushaf" was taken), Store ID 9P88QHDM88C8, identity `MKOUSSA.MushafMadinahQuran`, publisher MKOUSSA. 1.10.13 MSIX uploaded 2026-12-15. The direct Windows installer stays on the site |
-| Downloads | Public repo **Mkuz1/Mushaf-releases** (`v1.10.13`, 2026-11-20) |
+| Downloads | Public repo **Mkuz1/Mushaf-releases** (`v1.12.0`, 2026-12-18) |
 | Website | **https://www.mushafapp.com** (`website/`, auto-deploys via `website.yml` to Pages project `mushafapp`) |
 
 ## Recent changes
 
+- 2027-01-01: Status file brought up to date (Hana flagged old versions and dates): 1.12.0 is live, no longer "test builds only"; visionOS 1.12.0 (build 12) in review as of the 2026-12-19 App Store Connect report; downloads are at v1.12.0. Docs only.
 - 2026-12-28: **Khatmah widget and sleep timer** (Mohamad: build the "add now" list before the next App Store version; branch only, nothing submitted). iPhone/iPad widget, Home Screen (small, medium) and Lock Screen, iOS 17+: today's portion, where it starts, the day of the plan, portions behind; a tap opens the portion. Extension `flutter_app/ios/KhatmahWidget` (bundle `com.kousa.mushaf.khatmah`), fed by `lib/core/khatmah_widget.dart` through the new App Group `group.com.kousa.mushaf`: both must exist in the developer account before the next signed build (automatic signing creates them). Sleep timer (all Flutter platforms) in the recitation options: 15 to 90 minutes, finishing the ayah being recited, or the end of the surah. Tests: `test/khatmah_widget_test.dart`; widget pictures: `ios-assets/widget-shots.sh`.
 - 2026-12-24: **iPhone Duo** (Mohamad: make every live app work on it and say so on the App Store). Tested in the iPhone Duo simulator. Fixed: the verse panel's close button sat under the clock, and the reader showed the wrong page (25 instead of 50) when the panel switched it from two pages to one (new `test/fold_test.dart`). The repo's App Store text had lost the iPhone Duo line that the live page has; it is back in EN, AR and FR. Not released: the fix needs the next App Store version, and the Duo screenshots and text go with it.
 - 2026-12-23: **Samsung TV: SUBMITTED to Samsung Seller Office** (Mohamad asked to publish; Seller Office app id 3202612053562), US only (Public seller), 46 model groups 2022-2026 TVs incl. licensed (LIC) models, free, optional update, release with minor defects allowed, rollout 100% once Samsung's verification passes. Rating ALL, Lifestyle, no login needed.
@@ -87,9 +88,8 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-28._
 - Samsung TV: being submitted from Seller Office (2026-12-23, Mohamad asked), US only as a Public seller. Signed with Mohamad's Samsung author certificate (profile "MKApps"); every update must use it. The distributor signature is Tizen's standard one (no Samsung TV DUID yet); if Samsung refuses it, a Samsung distributor certificate needs a TV DUID (e.g. Samsung Remote Test Lab).
 - **LG Content Store**: 1.12.0 in LG QA since 2026-12-30; wait for the result. If rejected, fix what LG lists and upload a higher version.
 - Run the **App Store listing** workflow (IOS, then MAC_OS) after merging the 2026-12-07 listing text fix so App Store Connect gets the new text (it is applied with the next version's metadata).
-- **Passage titles fix** (titles not changing on page turn) needs a new Flutter build: iPhone/iPad, Android, Windows. **Colour coding on Mac, Apple TV and Vision Pro**: built 2026-12-17, to check on the review screenshots; ships with the titles fix as **1.11.1** once 1.11.0 is through review (Mohamad's choice).
-- **1.11.1 in review** on every store (2026-12-18). **Apple TV sound**: Mohamad reports no sound from the recitation on Apple TV; everyayah serves the files correctly; waiting for details (silent while the app is open, or after leaving it).
-- **Next version (1.12.0)**: every feature is built for testing (iOS on TestFlight, internal testers only; Android as an APK artifact). Build 36 code adds memorisation sync, the daily khatmah reminder and tajweed colours on the printed page (test build 37). Waiting for Mohamad's feedback. Mac/TV/Vision memorisation ported on the branch (2026-12-18; review shots sent; test builds Mac 5, Apple TV 13, Vision Pro 12). Still to do: store texts.
+- **visionOS 1.12.0**: in review as of 2026-12-19; recheck when the daily store report runs again. **Apple TV sound**: Mohamad reports no sound from the recitation on Apple TV; everyayah serves the files correctly; waiting for details (silent while the app is open, or after leaving it).
+- **Next version**: the Khatmah widget, sleep timer and iPhone Duo fix are on `main` and wait for Mohamad's yes to release. The two widget ids (see 2026-12-28) must exist in the developer account before the signed build.
 - 1.11.0: live on the App Store (4 platforms) and the Microsoft Store since 2026-12-18. Delete the `winstore-1.11.0` branch of Mkuz1/Mushaf-releases (certification is done).
 - **Zoom, sync and passage titles** (1.11.0): titles shipped as drafted, still to be reviewed (Mohamad or a scholar); check the App Store and Play privacy answers for sync (end-to-end encrypted, optional) before release.
 - Keys (Mohamad, in App Store Connect): create an **App Manager** API key and put it in `APPSTORE_KEY` / `APPSTORE_KEY_ID`; move the current Admin key to `APPSTORE_ADMIN_KEY` / `APPSTORE_ADMIN_KEY_ID` (only team-invite.yml uses it).
@@ -105,4 +105,4 @@ _Source of truth for this app's claude.ai chat. As of 2026-12-28._
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-12-18. Update this file with every change to the app._
+_Last updated 2027-01-01. Update this file with every change to the app._
